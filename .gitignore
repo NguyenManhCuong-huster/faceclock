@@ -10,3 +10,12 @@ mlflow.db
 reports/*.pdf
 mlflow_server.log
 logs/
+
+# blue-green deploy state
+deploy/active_color
+
+# SFace model (37 MB) - downloaded by scripts/download_face_model.sh
+assets/face_recognition_sface_2021dec.onnx
+# local app database (Docker uses the fmf-appdata volume)
+appdata/
+deploy/.deploy.lock/

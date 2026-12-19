@@ -32,6 +32,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from PIL import Image, UnidentifiedImageError
 
 from src.inference import FacePredictor
+from src.matching import MATCH_NAME
 
 predictor: FacePredictor | None = None
 LOG_PATH = Path(os.environ.get("PREDICTION_LOG", "logs/predictions.jsonl"))
@@ -87,37 +88,46 @@ async def read_image(file: UploadFile) -> Image.Image:
 
 
 def check_model(name: str):
-    if name not in predictor.models:
-        raise HTTPException(404, f"Model '{name}' is not loaded. Loaded: {list(predictor.models)}. "
+    if name not in predictor.available:
+        raise HTTPException(404, f"Model '{name}' is not loaded. Loaded: {predictor.available}. "
                                  f"Errors: {predictor.errors}")
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok" if predictor.models else "no models loaded",
+    return {"status": "ok" if predictor.available else "no models loaded",
             "alias": predictor.settings["alias"],
-            "models": {n: m.version for n, m in predictor.models.items()},
+            "models": predictor.model_versions,
             "errors": predictor.errors,
             "unknown_threshold": predictor.settings["unknown_threshold"]}
 
 
 @app.get("/models")
 def models():
-    return [{"model": n, "registered_name": f"fmf-{n}", "version": m.version,
-             "alias": predictor.settings["alias"], "run_id": m.run_id,
-             "classes": m.classes, "tags": m.tags}
-            for n, m in predictor.models.items()]
+    out = [{"model": n, "registered_name": f"fmf-{n}", "version": m.version,
+            "alias": predictor.settings["alias"], "run_id": m.run_id,
+            "classes": m.classes, "tags": m.tags, "trained": True}
+           for n, m in predictor.models.items()]
+    if predictor.matcher is not None:
+        g = predictor.matcher
+        out.append({"model": MATCH_NAME, "registered_name": None, "version": g.version,
+                    "alias": None, "run_id": None, "classes": g.classes + ["unknown"],
+                    "tags": {"threshold": g.threshold, "photos_without_face": len(g.skipped)},
+                    "trained": False})
+    return out
 
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...),
-                  model: str = Query("resnet18", description="custom_cnn | mobilenet_v3_small | resnet18"),
+                  model: str = Query("resnet18", description="custom_cnn | mobilenet_v3_small | resnet18 | sface_match"),
                   detect_face: bool = Query(True, description="false if the image is already a face crop"),
                   threshold: float | None = Query(None, ge=0, le=1,
-                                                  description="override the unknown threshold")):
+                                                  description="override the unknown threshold (trained models)"),
+                  match_threshold: float | None = Query(None, ge=0, le=1,
+                                                        description="override the cosine threshold (sface_match)")):
     check_model(model)
     img = await read_image(file)
-    out = predictor.predict(img, [model], detect_face, threshold)
+    out = predictor.predict(img, [model], detect_face, threshold, match_threshold)
     log_predictions(out, "predict")
     if not out["face_found"]:
         return {"face_found": False, "box": None, "result": None}
@@ -126,9 +136,10 @@ async def predict(file: UploadFile = File(...),
 
 @app.post("/predict_all")
 async def predict_all(file: UploadFile = File(...), detect_face: bool = Query(True),
-                      threshold: float | None = Query(None, ge=0, le=1)):
+                      threshold: float | None = Query(None, ge=0, le=1),
+                      match_threshold: float | None = Query(None, ge=0, le=1)):
     img = await read_image(file)
-    out = predictor.predict(img, None, detect_face, threshold)
+    out = predictor.predict(img, None, detect_face, threshold, match_threshold)
     log_predictions(out, "predict_all")
     return out
 
@@ -136,7 +147,18 @@ async def predict_all(file: UploadFile = File(...), detect_face: bool = Query(Tr
 @app.post("/reload")
 def reload():
     versions = predictor.reload()
+    if predictor.matcher is not None:
+        predictor.matcher.refresh()
+        versions = predictor.model_versions
     return {"reloaded": versions, "errors": predictor.errors}
+
+
+@app.post("/gallery/refresh")
+def gallery_refresh():
+    """Re-read raw/ for the matching model (after adding or deleting a person). No training."""
+    if predictor.matcher is None:
+        raise HTTPException(404, "Matching model is not available")
+    return {"model": MATCH_NAME, **predictor.matcher.refresh(), "classes": predictor.matcher.classes}
 
 
 @app.get("/stats")
@@ -146,7 +168,7 @@ def stats():
         rows = list(_recent)
     faces = [r for r in rows if r["face_found"]]
     per_model = {}
-    for name in predictor.models:
+    for name in predictor.available:
         mr = [r for r in faces if r["model"] == name]
         if not mr:
             continue

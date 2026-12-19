@@ -7,19 +7,22 @@ stages:
       hash: md5
       md5: 4ae92eeb150c82ce15ac80738b3b8167
       size: 232589
+      isexec: true
     - path: raw
       hash: md5
-      md5: 209bdb2b7d275c0ee306ce3250996dc3.dir
-      size: 501355440
-      nfiles: 198
+      md5: d6082b7da2cf714f40c9602c3e62ca04.dir
+      size: 5024552
+      nfiles: 230
     - path: src/data/face.py
       hash: md5
-      md5: 0927cede85da81fb53b38d6e86cce55f
-      size: 2144
+      md5: 366f8346cca6936359c3d68c0bdccec5
+      size: 2586
+      isexec: true
     - path: src/data/make_dataset.py
       hash: md5
-      md5: 8bc57e5e6be6745be1a9c21b00a489c4
-      size: 6754
+      md5: 58e2fad877a4f56bc06e10ce117ec553
+      size: 6929
+      isexec: true
     params:
       params.yaml:
         data:
@@ -42,51 +45,75 @@ stages:
     outs:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: reports/data_stats.json
       hash: md5
-      md5: ff356d4f2d406efee5f8d2874b83f1b2
-      size: 1266
+      md5: a5143ce4601289abfa91b1b50b5df779
+      size: 647
     - path: reports/figures/face_crops.png
       hash: md5
-      md5: 626e339c927fda8afd27deac62ae8e6d
-      size: 470643
+      md5: b3d744a638fcca49a57e029a71a39cf2
+      size: 621544
   tune@custom_cnn:
     cmd: python -m src.tune --model custom_cnn
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     - path: src/tune.py
       hash: md5
-      md5: 788d62689864a5edaba003f13d4327e4
-      size: 6909
+      md5: b3fb77cd0bb6e50637120110cfb4f502
+      size: 8508
+      isexec: true
     params:
       params.yaml:
         seed: 42
+        train.batch_size: 32
+        train.models:
+          custom_cnn:
+            lr: 0.001
+            weight_decay: 0.0001
+            dropout: 0.3
+            freeze: none
+            pretrained: false
+          mobilenet_v3_small:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
+          resnet18:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
         train.num_workers: 2
         tune:
-          n_trials: 20
-          epochs: 25
-          patience: 6
-          pruner_warmup_epochs: 5
+          enabled: false
+          n_trials: 6
+          epochs: 10
+          patience: 4
+          pruner_warmup_epochs: 3
           search_space:
             lr:
               custom_cnn:
@@ -113,50 +140,74 @@ stages:
     outs:
     - path: reports/tuning/custom_cnn/best_params.json
       hash: md5
-      md5: cd1e9056c17cbe478e4f6e3d6f6c728f
-      size: 362
+      md5: 4cd3cdf53f9e4436b0fd9a719055ad33
+      size: 411
     - path: reports/tuning/custom_cnn/optimization_history.png
       hash: md5
-      md5: 4dfabb9f2a5af8e066c3001ba2064946
-      size: 32498
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
     - path: reports/tuning/custom_cnn/param_importances.png
       hash: md5
-      md5: 554821ccfde6aaf1d5363a0e1f49cb4d
-      size: 32059
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
   tune@mobilenet_v3_small:
     cmd: python -m src.tune --model mobilenet_v3_small
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     - path: src/tune.py
       hash: md5
-      md5: 788d62689864a5edaba003f13d4327e4
-      size: 6909
+      md5: b3fb77cd0bb6e50637120110cfb4f502
+      size: 8508
+      isexec: true
     params:
       params.yaml:
         seed: 42
+        train.batch_size: 32
+        train.models:
+          custom_cnn:
+            lr: 0.001
+            weight_decay: 0.0001
+            dropout: 0.3
+            freeze: none
+            pretrained: false
+          mobilenet_v3_small:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
+          resnet18:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
         train.num_workers: 2
         tune:
-          n_trials: 20
-          epochs: 25
-          patience: 6
-          pruner_warmup_epochs: 5
+          enabled: false
+          n_trials: 6
+          epochs: 10
+          patience: 4
+          pruner_warmup_epochs: 3
           search_space:
             lr:
               custom_cnn:
@@ -183,50 +234,74 @@ stages:
     outs:
     - path: reports/tuning/mobilenet_v3_small/best_params.json
       hash: md5
-      md5: 34264127a740cd678a38f30d6765e52b
-      size: 415
+      md5: cfd0fc886b68f6205af240727fede20a
+      size: 420
     - path: reports/tuning/mobilenet_v3_small/optimization_history.png
       hash: md5
-      md5: dc4e82813329f36493b6f4ce637e438b
-      size: 32724
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
     - path: reports/tuning/mobilenet_v3_small/param_importances.png
       hash: md5
-      md5: ff1c0bfdd86759512dfd2132c469ac6e
-      size: 37397
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
   tune@resnet18:
     cmd: python -m src.tune --model resnet18
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     - path: src/tune.py
       hash: md5
-      md5: 788d62689864a5edaba003f13d4327e4
-      size: 6909
+      md5: b3fb77cd0bb6e50637120110cfb4f502
+      size: 8508
+      isexec: true
     params:
       params.yaml:
         seed: 42
+        train.batch_size: 32
+        train.models:
+          custom_cnn:
+            lr: 0.001
+            weight_decay: 0.0001
+            dropout: 0.3
+            freeze: none
+            pretrained: false
+          mobilenet_v3_small:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
+          resnet18:
+            lr: 0.0003
+            weight_decay: 0.0001
+            dropout: 0.2
+            freeze: none
+            pretrained: true
         train.num_workers: 2
         tune:
-          n_trials: 20
-          epochs: 25
-          patience: 6
-          pruner_warmup_epochs: 5
+          enabled: false
+          n_trials: 6
+          epochs: 10
+          patience: 4
+          pruner_warmup_epochs: 3
           search_space:
             lr:
               custom_cnn:
@@ -253,249 +328,257 @@ stages:
     outs:
     - path: reports/tuning/resnet18/best_params.json
       hash: md5
-      md5: 526b37765ddb2a95fb40e22567af7622
-      size: 383
+      md5: 2daad116ec585870750f7b2ff2d591f0
+      size: 410
     - path: reports/tuning/resnet18/optimization_history.png
       hash: md5
-      md5: 5b8a8357c5b2f22897113b2e646e44d1
-      size: 33470
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
     - path: reports/tuning/resnet18/param_importances.png
       hash: md5
-      md5: 5505695f3d5cc2926363fe8fbc07d4e3
-      size: 33563
+      md5: ea9f2467a3f42781e2f1dc3c167496bd
+      size: 10164
   final@custom_cnn:
     cmd: python -m src.evaluate --model custom_cnn
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: reports/tuning/custom_cnn/best_params.json
       hash: md5
-      md5: cd1e9056c17cbe478e4f6e3d6f6c728f
-      size: 362
+      md5: 4cd3cdf53f9e4436b0fd9a719055ad33
+      size: 411
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/evaluate.py
       hash: md5
-      md5: 72539a73a14d4976a58a32cfea84052c
-      size: 10964
+      md5: d49edca1b50a4f84ae86f900c0bc3fe0
+      size: 11218
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/plot_style.py
       hash: md5
-      md5: 9693c40a8a92edf450387c5081b3e828
-      size: 1219
+      md5: f809ee389cd5d9bebcb779aab4734f4a
+      size: 1260
+      isexec: true
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     params:
       params.yaml:
         final:
           seeds:
           - 42
-          - 43
-          - 44
-          epochs: 25
-          patience: 8
+          epochs: 15
+          patience: 5
         train.num_workers: 2
     outs:
     - path: reports/evaluation/custom_cnn/confusion_matrix.png
       hash: md5
-      md5: 4807e458f4122ab0623652ad3e2c8de5
-      size: 37610
+      md5: 27f54ee96867e05de62bb4acbd922f02
+      size: 43486
     - path: reports/evaluation/custom_cnn/curves.png
       hash: md5
-      md5: 39cfede4001bef20ac4c65644edce979
-      size: 176786
+      md5: 93d776e00e2a4f7bf23875fcdaa18215
+      size: 90352
     - path: reports/evaluation/custom_cnn/details.json
       hash: md5
-      md5: 02ebecfc89f2856d04f356dddd5e30c9
-      size: 18983
+      md5: ac96795d4b688870718b9edd7c24ba90
+      size: 5295
     - path: reports/evaluation/custom_cnn/metrics.json
       hash: md5
-      md5: d9ae8763ebe66073832322ebe02b400d
-      size: 561
+      md5: 714d20b5d80e4244ba6de246e34fa088
+      size: 512
   final@mobilenet_v3_small:
     cmd: python -m src.evaluate --model mobilenet_v3_small
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: reports/tuning/mobilenet_v3_small/best_params.json
       hash: md5
-      md5: 34264127a740cd678a38f30d6765e52b
-      size: 415
+      md5: cfd0fc886b68f6205af240727fede20a
+      size: 420
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/evaluate.py
       hash: md5
-      md5: 72539a73a14d4976a58a32cfea84052c
-      size: 10964
+      md5: d49edca1b50a4f84ae86f900c0bc3fe0
+      size: 11218
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/plot_style.py
       hash: md5
-      md5: 9693c40a8a92edf450387c5081b3e828
-      size: 1219
+      md5: f809ee389cd5d9bebcb779aab4734f4a
+      size: 1260
+      isexec: true
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     params:
       params.yaml:
         final:
           seeds:
           - 42
-          - 43
-          - 44
-          epochs: 25
-          patience: 8
+          epochs: 15
+          patience: 5
         train.num_workers: 2
     outs:
     - path: reports/evaluation/mobilenet_v3_small/confusion_matrix.png
       hash: md5
-      md5: a3cc33058d9378588aad9ce18acf4b22
-      size: 39158
+      md5: 1f1a7fa76ccb4ee4da9fed39e94c4f03
+      size: 45633
     - path: reports/evaluation/mobilenet_v3_small/curves.png
       hash: md5
-      md5: 7eb273b23c627741e92c2d5b421fd90a
-      size: 161826
+      md5: 3f0edb1f4014390f6cc4ea495cd6bd3d
+      size: 77454
     - path: reports/evaluation/mobilenet_v3_small/details.json
       hash: md5
-      md5: 03d11494188d2c5c4e1f272c0754b5a6
-      size: 15681
+      md5: d024cb56c41aff023950955f9733cfc3
+      size: 5356
     - path: reports/evaluation/mobilenet_v3_small/metrics.json
       hash: md5
-      md5: 99b9e2c1748832aed18b521ab43fe2cc
-      size: 556
+      md5: 18fd17f871b080cf39d0a07228686a27
+      size: 527
   final@resnet18:
     cmd: python -m src.evaluate --model resnet18
     deps:
     - path: data
       hash: md5
-      md5: 12dbb2434f1a3f0611419fcbb6fd012b.dir
-      size: 31271026
-      nfiles: 194
+      md5: 0a2b3627b4142176a187d6247b117758.dir
+      size: 37104393
+      nfiles: 232
     - path: reports/tuning/resnet18/best_params.json
       hash: md5
-      md5: 526b37765ddb2a95fb40e22567af7622
-      size: 383
+      md5: 2daad116ec585870750f7b2ff2d591f0
+      size: 410
     - path: src/data/dataset.py
       hash: md5
-      md5: a3305dd3d361aac0db1c32c02635a6b3
-      size: 1383
+      md5: 662c705517dd5ea4a59958c0a31bb00e
+      size: 1431
+      isexec: true
     - path: src/evaluate.py
       hash: md5
-      md5: 72539a73a14d4976a58a32cfea84052c
-      size: 10964
+      md5: d49edca1b50a4f84ae86f900c0bc3fe0
+      size: 11218
+      isexec: true
     - path: src/models
       hash: md5
-      md5: 44ff1fbdb88c840ecbbac3afec611e15.dir
-      size: 3331
+      md5: 3193e149276a48cc410d97e33c2a5ddc.dir
+      size: 3429
       nfiles: 3
     - path: src/plot_style.py
       hash: md5
-      md5: 9693c40a8a92edf450387c5081b3e828
-      size: 1219
+      md5: f809ee389cd5d9bebcb779aab4734f4a
+      size: 1260
+      isexec: true
     - path: src/train.py
       hash: md5
-      md5: dda5ed94633cdfcd7aa6908394391231
-      size: 9833
+      md5: 4723120efdba9a4c272b072f85929b04
+      size: 10073
+      isexec: true
     params:
       params.yaml:
         final:
           seeds:
           - 42
-          - 43
-          - 44
-          epochs: 25
-          patience: 8
+          epochs: 15
+          patience: 5
         train.num_workers: 2
     outs:
     - path: reports/evaluation/resnet18/confusion_matrix.png
       hash: md5
-      md5: a75c0877f96f3936b73a5b9f8f4255d5
-      size: 38868
+      md5: e23a8e2abf69fd5c20e77dbb15eb433c
+      size: 45882
     - path: reports/evaluation/resnet18/curves.png
       hash: md5
-      md5: 4202730c6766aac8fe65beffd4161b1a
-      size: 160072
+      md5: 701cbfccb045414e2d89cebde894b3e8
+      size: 77550
     - path: reports/evaluation/resnet18/details.json
       hash: md5
-      md5: 70a9a3fb07b9dab442ab760bcad83c1d
-      size: 15917
+      md5: acfe8f4471b4870dea93cab53c80c6bc
+      size: 4320
     - path: reports/evaluation/resnet18/metrics.json
       hash: md5
-      md5: b2fcfcd37653027cdd1339b3064806f7
-      size: 533
+      md5: b861bca6cae15a3e980be63ed8073c8c
+      size: 528
   compare:
     cmd: python -m src.compare
     deps:
     - path: reports/evaluation/custom_cnn/details.json
       hash: md5
-      md5: 02ebecfc89f2856d04f356dddd5e30c9
-      size: 18983
+      md5: ac96795d4b688870718b9edd7c24ba90
+      size: 5295
     - path: reports/evaluation/mobilenet_v3_small/details.json
       hash: md5
-      md5: 03d11494188d2c5c4e1f272c0754b5a6
-      size: 15681
+      md5: d024cb56c41aff023950955f9733cfc3
+      size: 5356
     - path: reports/evaluation/resnet18/details.json
       hash: md5
-      md5: 70a9a3fb07b9dab442ab760bcad83c1d
-      size: 15917
+      md5: acfe8f4471b4870dea93cab53c80c6bc
+      size: 4320
     - path: reports/tuning/custom_cnn/best_params.json
       hash: md5
-      md5: cd1e9056c17cbe478e4f6e3d6f6c728f
-      size: 362
+      md5: 4cd3cdf53f9e4436b0fd9a719055ad33
+      size: 411
     - path: reports/tuning/mobilenet_v3_small/best_params.json
       hash: md5
-      md5: 34264127a740cd678a38f30d6765e52b
-      size: 415
+      md5: cfd0fc886b68f6205af240727fede20a
+      size: 420
     - path: reports/tuning/resnet18/best_params.json
       hash: md5
-      md5: 526b37765ddb2a95fb40e22567af7622
-      size: 383
+      md5: 2daad116ec585870750f7b2ff2d591f0
+      size: 410
     - path: src/compare.py
       hash: md5
-      md5: ee937f7525d1bf3755fc738a11a0340d
-      size: 7809
+      md5: af5daf894f1198db1b9db100c4cb01f2
+      size: 8122
+      isexec: true
     - path: src/plot_style.py
       hash: md5
-      md5: 9693c40a8a92edf450387c5081b3e828
-      size: 1219
+      md5: f809ee389cd5d9bebcb779aab4734f4a
+      size: 1260
+      isexec: true
     outs:
     - path: reports/evaluation/comparison.json
       hash: md5
-      md5: 8407a83e9c209f2efc388c9757400d5e
-      size: 1126
+      md5: bace8cc6a54e9b5cad2dd10124e43bc2
+      size: 1108
     - path: reports/evaluation/comparison.md
       hash: md5
-      md5: 5469b0becf8cc6f5556d7dc392447744
-      size: 512
+      md5: c60e5cecc177231a6270d8a1d8921555
+      size: 518
     - path: reports/evaluation/comparison.png
       hash: md5
-      md5: 6407ddc5d6f0ddca7b3802d9d0d83f18
-      size: 66465
+      md5: b7fd86f165d42238bca68f0b93893c6e
+      size: 69975
     - path: reports/evaluation/per_class_recall.png
       hash: md5
-      md5: fce2bb3b20203f57231a4e905f851bf9
-      size: 46906
+      md5: 94c482374f6931009cdd8b3ff373e3cd
+      size: 50791
     - path: reports/evaluation/tuning_effect.png
       hash: md5
-      md5: 4f305267dfde34fc7b5664da69ebadd0
-      size: 43219
+      md5: af349fbb80d3c80bd7b972c00b9dda40
+      size: 38886

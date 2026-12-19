@@ -1,12 +1,19 @@
-# Find My Friend - all services
-#   bash scripts/docker_up.sh        (recommended: sets versions + user id, then starts)
-#   docker compose up -d --build     (manual)
+# Find My Friend - one "color" (blue or green) of the whole system.
 #
-#   MLflow UI + registry   http://127.0.0.1:5000        (laptop ports can be changed:
-#   Model API (docs)       http://127.0.0.1:8000/docs    MLFLOW_PORT, API_PORT, APP_PORT
-#   Real-time app          http://127.0.0.1:8501         e.g. MLFLOW_PORT=5050 bash scripts/docker_up.sh)
+# Deploy with zero downtime:   bash scripts/deploy.sh
+#   The script builds and starts the other color next to the running one, waits
+#   until every service is healthy and the chain app -> api -> mlflow answers,
+#   then points the nginx proxy at it and stops the old color.
+#   If anything fails, the running color keeps serving and nothing changes.
 #
-# Start order: mlflow -> api (waits until MLflow is healthy) -> app (waits for api)
+# Ports on the laptop belong to the proxy (deploy/proxy.compose.yml):
+#   MLflow UI + registry   http://127.0.0.1:5000
+#   Model API (docs)       http://127.0.0.1:8000/docs
+#   Real-time app          http://127.0.0.1:8501
+#
+# Each color runs as its own Compose project (fmf-blue / fmf-green). Services
+# talk to each other by container name (fmf-<color>-<service>-1) because the
+# short service names would be ambiguous on the shared proxy network.
 
 x-build-args: &build-args
   MLFLOW_VERSION: ${MLFLOW_VERSION:-3.17.2}
@@ -17,14 +24,14 @@ services:
       context: .
       dockerfile: docker/Dockerfile.mlflow
       args: *build-args
-    image: find-my-friend/mlflow:latest
-    container_name: fmf-mlflow
+    image: find-my-friend/mlflow:${COLOR:?run scripts/deploy.sh}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
-    ports:
-      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    environment:
+      MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow,mlflow:*,fmf-${COLOR}-mlflow-1,fmf-${COLOR}-mlflow-1:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
     volumes:
       - ./mlflow.db:/mlflow/mlflow.db             # runs, metrics, model registry
       - ./mlartifacts:/mlflow/mlartifacts         # saved models and files
+    networks: [default, fmf-net]
     restart: unless-stopped
 
   api:
@@ -32,40 +39,46 @@ services:
       context: .
       dockerfile: docker/Dockerfile.api
       args: *build-args
-    image: find-my-friend/api:latest
-    container_name: fmf-api
+    image: find-my-friend/api:${COLOR:?run scripts/deploy.sh}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     depends_on:
       mlflow:
         condition: service_healthy
     environment:
-      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_TRACKING_URI: http://fmf-${COLOR}-mlflow-1:5000
       MODEL_ALIAS: ${MODEL_ALIAS:-champion}
       UNKNOWN_THRESHOLD: ${UNKNOWN_THRESHOLD:-0.6}
-    ports:
-      - "127.0.0.1:${API_PORT:-8000}:8000"
+      RAW_DIR: /app/raw                           # photos for the matching model (sface_match)
+      MATCH_THRESHOLD: ${MATCH_THRESHOLD:-0.363}
     volumes:
       - ./logs:/app/logs                          # prediction log (monitoring)
+      - ./raw:/app/raw:ro
+    networks: [default, fmf-net]
     restart: unless-stopped
 
   app:
     build:
       context: .
       dockerfile: docker/Dockerfile.app
-    image: find-my-friend/app:latest
-    container_name: fmf-app
+    image: find-my-friend/app:${COLOR:?run scripts/deploy.sh}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     depends_on:
       api:
         condition: service_healthy
     environment:
-      API_URL: http://api:8000
-    ports:
-      - "127.0.0.1:${APP_PORT:-8501}:8501"
+      API_URL: http://fmf-${COLOR}-api-1:8000
+      TRAINER_URL: http://fmf-trainer:8600     # shared training service (deploy/trainer.compose.yml)
+      RAW_DIR: /app/raw
+      APP_DB: /app/appdata/fmf.db                 # employees + attendance (SQLite)
+      CHECKIN_COOLDOWN_S: ${CHECKIN_COOLDOWN_S:-10}
+    volumes:
+      - ./raw:/app/raw                            # training photos: view / add / delete people
+      - fmf-appdata:/app/appdata                  # shared by blue and green
+    networks: [default, fmf-net]
     restart: unless-stopped
 
   # Optional GPU training container - not started by "up"
-  #   docker compose --profile train run --rm train
+  #   COLOR=blue docker compose -p fmf-blue --profile train run --rm train
   train:
     profiles: ["train"]
     build:
@@ -74,13 +87,13 @@ services:
       args: *build-args
     image: find-my-friend/train:latest
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
-    depends_on:
-      mlflow:
-        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://fmf-proxy:5000
     volumes:
       - .:/project
       - ${HOME}/dvc-storage:${HOME}/dvc-storage   # DVC remote, same path as on the host
     shm_size: "2gb"
+    networks: [default, fmf-net]
     deploy:
       resources:
         reservations:
@@ -88,3 +101,11 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+
+networks:
+  fmf-net:
+    external: true      # shared with the proxy; created by scripts/deploy.sh
+
+volumes:
+  fmf-appdata:
+    external: true      # employees + attendance database, kept across deploys; created by scripts/deploy.sh

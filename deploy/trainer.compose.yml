@@ -1,0 +1,27 @@
+# Training service, started by scripts/deploy.sh. It lives outside the
+# blue/green colors, so switching colors never interrupts a running training.
+# It reaches MLflow and the API through the proxy (always the live color).
+name: fmf-trainer
+services:
+  trainer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.trainer
+      args:
+        MLFLOW_VERSION: ${MLFLOW_VERSION:-3.17.2}
+    image: find-my-friend/trainer:latest
+    container_name: fmf-trainer
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ..:/project                       # code, raw/, params.yaml, dvc.lock, DVC cache, logs/
+      - torch-cache:/cache/torch          # ImageNet weights, downloaded once
+    shm_size: "2gb"                       # DataLoader workers share batches through /dev/shm (default 64 MB is too small)
+    networks: [fmf-net]
+    restart: unless-stopped
+
+volumes:
+  torch-cache:
+
+networks:
+  fmf-net:
+    external: true

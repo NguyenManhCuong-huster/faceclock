@@ -9,7 +9,12 @@ RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}"
 # /mlflow must be writable by the (non-root) user so SQLite can create its journal file
 RUN mkdir -p /mlflow/mlartifacts && chmod -R 777 /mlflow
 WORKDIR /mlflow
+# MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false: no background job runner (a dozen huey
+# processes, ~1.5 GB RAM) - this project never uses MLflow server jobs. Together with
+# --workers 2 (default 4) this leaves the RAM to training: during a deploy two MLflow
+# servers run side by side, and that once got the trainer OOM-killed.
 ENV HOME=/tmp \
+    MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false \
     MLFLOW_SERVER_ALLOWED_HOSTS="mlflow,mlflow:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
 
 EXPOSE 5000
@@ -19,4 +24,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=10 \
 CMD ["mlflow", "server", \
      "--backend-store-uri", "sqlite:////mlflow/mlflow.db", \
      "--artifacts-destination", "/mlflow/mlartifacts", \
-     "--host", "0.0.0.0", "--port", "5000"]
+     "--host", "0.0.0.0", "--port", "5000", "--workers", "2"]

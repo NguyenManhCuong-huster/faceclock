@@ -6,6 +6,8 @@ RUN pip install --no-cache-dir fastapi "uvicorn[standard]" python-multipart http
 
 WORKDIR /app
 COPY app/ app/
+# the database volume is initialised from this folder, so it is writable for any user
+RUN mkdir -p /app/appdata && chmod 777 /app/appdata
 
 ENV HOME=/tmp \
     PYTHONUNBUFFERED=1 \

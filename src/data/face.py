@@ -29,6 +29,16 @@ class FaceDetector:
 
     def largest_face(self, rgb: np.ndarray):
         """Return (x, y, w, h, score) of the biggest face in an RGB image, or None."""
+        row = self.largest_face_row(rgb)
+        if row is None:
+            return None
+        x, y, fw, fh = row[:4].tolist()
+        return x, y, fw, fh, float(row[14])
+
+    def largest_face_row(self, rgb: np.ndarray):
+        """The full YuNet row of the biggest face, in the coordinates of `rgb`:
+        box (4), five landmarks (10: eyes, nose, mouth corners) and score - or None.
+        The landmarks are what the SFace matcher needs to align the face."""
         h, w = rgb.shape[:2]
         # Phone photos are ~4000px wide; detecting on a smaller copy is faster
         scale = min(1.0, self.max_side / max(h, w))
@@ -40,9 +50,9 @@ class FaceDetector:
         if faces is None or len(faces) == 0:
             return None
 
-        best = max(faces, key=lambda f: f[2] * f[3])
-        x, y, fw, fh = (best[:4] / scale).tolist()
-        return x, y, fw, fh, float(best[14])
+        best = max(faces, key=lambda f: f[2] * f[3]).astype(np.float32).copy()
+        best[:14] /= scale
+        return best
 
 
 def crop_square(img: Image.Image, box, margin: float = 0.2) -> Image.Image:

@@ -1,0 +1,38 @@
+# Training service: runs "dvc repro" on request (the Train button in the web app).
+# CPU-only PyTorch, same versions as the API image. The project folder is
+# mounted at /project, so code, raw/ photos, params.yaml and the DVC cache are
+# the ones on the laptop.
+FROM python:3.12-slim
+
+ARG MLFLOW_VERSION=3.17.2
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/* \
+ && git config --system --add safe.directory '*'
+RUN pip install --no-cache-dir \
+      torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir \
+      "mlflow==${MLFLOW_VERSION}" dvc optuna scikit-learn opencv-python-headless \
+      matplotlib pyyaml tqdm pillow fastapi "uvicorn[standard]" httpx
+
+# the torch cache volume is initialised from this folder, so it is writable for any user
+RUN mkdir -p /cache/torch && chmod 777 /cache/torch
+WORKDIR /srv
+COPY trainer/ trainer/
+
+# The container runs with the laptop's user id, which has no /etc/passwd entry;
+# USER / LOGNAME stop getpass.getuser() (used by DVC) from failing.
+ENV HOME=/tmp \
+    USER=trainer \
+    LOGNAME=trainer \
+    PYTHONUNBUFFERED=1 \
+    PROJECT_DIR=/project \
+    TORCH_HOME=/cache/torch \
+    MLFLOW_TRACKING_URI=http://fmf-proxy:5000 \
+    API_URL=http://fmf-proxy:8000 \
+    MLFLOW_DISABLE_AGENT_HINT=1
+
+EXPOSE 8600
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=10 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8600/health', timeout=4)"
+
+CMD ["uvicorn", "trainer.server:app", "--host", "0.0.0.0", "--port", "8600"]

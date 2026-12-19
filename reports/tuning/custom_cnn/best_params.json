@@ -1,17 +1,20 @@
 {
   "model": "custom_cnn",
-  "best_trial": 0,
+  "skipped": true,
+  "source": "params.yaml train.models (tune.enabled is false)",
+  "best_trial": null,
   "best_params": {
-    "lr": 0.0005611516415334506,
-    "weight_decay": 0.006351221010640704,
-    "dropout": 0.36599697090570255,
-    "batch_size": 16
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.3,
+    "batch_size": 32,
+    "freeze": "none"
   },
-  "best_val_f1": 1.0,
-  "best_val_acc": 1.0,
-  "best_val_loss": 0.11884202063083649,
-  "best_epoch": 25,
-  "n_trials": 20,
-  "n_complete": 9,
-  "n_pruned": 11
+  "best_val_f1": null,
+  "best_val_acc": null,
+  "best_val_loss": null,
+  "best_epoch": null,
+  "n_trials": 0,
+  "n_complete": 0,
+  "n_pruned": 0
 }

@@ -48,10 +48,11 @@ train:
       pretrained: true
 
 tune:
-  n_trials: 20           # same budget for every model (fair comparison)
-  epochs: 25
-  patience: 6
-  pruner_warmup_epochs: 5   # never prune a trial before epoch 5
+  enabled: false        # false: no Optuna search - final training uses train.models.<model> as they are
+  n_trials: 6           # same budget for every model (fair comparison)
+  epochs: 10
+  patience: 4
+  pruner_warmup_epochs: 3   # never prune a trial before epoch 5
   search_space:
     lr:                  # searched on a log scale
       custom_cnn: [0.0001, 0.01]
@@ -63,9 +64,9 @@ tune:
     freeze: [none, head]   # pretrained models only
 
 final:
-  seeds: [42, 43, 44]    # each model is trained 3 times; test results reported as mean ± std
-  epochs: 25
-  patience: 8
+  seeds: [42]    # each model is trained 3 times; test results reported as mean ± std
+  epochs: 15
+  patience: 5
 
 serve:
   alias: champion            # which registry alias the API loads

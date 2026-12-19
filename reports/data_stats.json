@@ -1,61 +1,41 @@
 {
   "classes": [
-    "dhamith",
-    "pawara",
-    "uchitha",
+    "NV001",
+    "NV002",
+    "NV003",
+    "NV004",
     "unknown"
   ],
   "img_size": 224,
   "splits": {
     "train": {
-      "total": 130,
-      "dhamith": 34,
-      "pawara": 34,
-      "uchitha": 32,
+      "total": 154,
+      "NV001": 34,
+      "NV002": 34,
+      "NV003": 34,
+      "NV004": 22,
       "unknown": 30
     },
     "val": {
-      "total": 32,
-      "dhamith": 7,
-      "pawara": 8,
-      "uchitha": 7,
+      "total": 38,
+      "NV001": 8,
+      "NV002": 8,
+      "NV003": 8,
+      "NV004": 4,
       "unknown": 10
     },
     "test": {
-      "total": 29,
-      "dhamith": 7,
-      "pawara": 7,
-      "uchitha": 5,
+      "total": 37,
+      "NV001": 8,
+      "NV002": 8,
+      "NV003": 8,
+      "NV004": 3,
       "unknown": 10
     }
   },
   "skipped": [
     {
-      "file": "raw/dhamith/IMG_20261023_124945_TIMEBURST35.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/uchitha/IMG_20261023_124452_TIMEBURST12.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/uchitha/IMG_20261023_124452_TIMEBURST29.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/uchitha/IMG_20261023_124452_TIMEBURST30.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/pawara/IMG_20261023_124750_TIMEBURST47.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/uchitha/IMG_20261023_124452_TIMEBURST46.jpg",
-      "reason": "no face found"
-    },
-    {
-      "file": "raw/uchitha/IMG_20261023_124452_TIMEBURST47.jpg",
+      "file": "raw/NV004/cuong_20261219_063016_027.jpg",
       "reason": "no face found"
     }
   ]

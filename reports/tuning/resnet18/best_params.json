@@ -1,18 +1,20 @@
 {
   "model": "resnet18",
-  "best_trial": 16,
+  "skipped": true,
+  "source": "params.yaml train.models (tune.enabled is false)",
+  "best_trial": null,
   "best_params": {
-    "lr": 0.000625480928000137,
-    "weight_decay": 0.004442903627036916,
-    "dropout": 0.43347498148002567,
-    "batch_size": 16,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "dropout": 0.2,
+    "batch_size": 32,
     "freeze": "none"
   },
-  "best_val_f1": 1.0,
-  "best_val_acc": 1.0,
-  "best_val_loss": 0.015089248307049274,
-  "best_epoch": 12,
-  "n_trials": 20,
-  "n_complete": 13,
-  "n_pruned": 7
+  "best_val_f1": null,
+  "best_val_acc": null,
+  "best_val_loss": null,
+  "best_epoch": null,
+  "n_trials": 0,
+  "n_complete": 0,
+  "n_pruned": 0
 }

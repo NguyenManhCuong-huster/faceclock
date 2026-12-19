@@ -64,23 +64,100 @@
   th, td { text-align: left; padding: 4px 0; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 500; }
   td { font-variant-numeric: tabular-nums; }
+  .person { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center;
+            padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .person:last-child { border-bottom: 0; }
+  .person img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--bg); }
+  .person .who { font-weight: 600; text-transform: capitalize; }
+  .person .meta { font-size: 12px; color: var(--text-2); }
+  .person .meta.warn { color: var(--warn); }
+  button.small { padding: 4px 10px; font-size: 12px; }
+  button.danger { background: var(--surface); color: var(--bad); border-color: #efc2bd; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.cooling { pointer-events: none; opacity: .7; }
+  .banner { font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;
+            background: #fff6ea; color: var(--warn); border: 1px solid #f1d6b0; }
+  .banner code { font-size: 12px; }
+  .banner.ok { background: #eef7f1; color: var(--ok); border-color: #b9dcc8; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs a { padding: 6px 14px; border-radius: 8px; color: var(--text-2); text-decoration: none;
+               font-weight: 600; font-size: 14px; border: 1px solid transparent; }
+  nav.tabs a[aria-selected="true"] { background: var(--bg); color: var(--text); border-color: var(--line); }
+  [hidden] { display: none !important; }
+  main.manage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 900px) { main.manage { grid-template-columns: 1fr; } }
+  input[type=text] { width: 100%; margin-top: 6px; font: inherit; padding: 7px 10px;
+                     border: 1px solid var(--line); border-radius: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .cap { position: relative; aspect-ratio: 4 / 3; background: #1c1c1b; border-radius: 10px;
+         overflow: hidden; margin-bottom: 12px; }
+  .cap video { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+  .cap .placeholder { font-size: 13px; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px;
+            margin-bottom: 12px; }
+  .thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+  .msg { font-size: 13px; margin-top: 10px; }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--ok); }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .progress { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .progress > div { height: 100%; background: var(--text); transition: width .3s; }
+  .tstate { font-weight: 650; }
+  .tstate.running { color: var(--warn); } .tstate.succeeded { color: var(--ok); }
+  .tstate.failed, .tstate.cancelled { color: var(--bad); }
+  pre.log { background: #1c1c1b; color: #e4e3df; font-size: 11px; line-height: 1.45; padding: 10px;
+            border-radius: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap;
+            word-break: break-all; margin: 8px 0 0; }
+  details summary { cursor: pointer; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+  h3.sect { font-size: 13px; font-weight: 650; margin: 14px 0 8px; }
+  .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+  @media (max-width: 1100px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fields .field { font-size: 12px; }
+  input[type=number] { width: 100%; margin-top: 6px; font: inherit; padding: 7px 10px;
+                       border: 1px solid var(--line); border-radius: 8px; }
+  .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 10px 18px;
+           border-radius: 10px; font-weight: 650; color: #fff; background: var(--ok);
+           box-shadow: 0 6px 20px rgba(0,0,0,.25); white-space: nowrap; z-index: 2; }
+  .toast.cool { background: #52514e; }
+  label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 12px; cursor: pointer; }
+  input[type=date], #attEmp { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+                              margin-left: 6px; background: var(--surface); }
+  .ci { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0;
+        border-bottom: 1px solid var(--line); font-size: 13px; }
+  .ci:last-child { border-bottom: 0; }
+  .ci .t { font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .ci .m { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
+  #tab-attendance { grid-template-columns: minmax(0, 1fr); }
+  .person .id { font-size: 12px; color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .person .who { text-transform: none; }
+  .person .acts { display: flex; gap: 6px; }
+  .hint { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+  .models { display: grid; gap: 6px; margin-bottom: 6px; }
+  .models label { display: flex; gap: 8px; align-items: baseline; font-size: 14px; cursor: pointer; }
+  .models .note { margin: 0; }
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Find My Friend</h1>
-    <div class="sub">Live face recognition · dhamith · pawara · uchitha · unknown</div>
+    <div class="sub" id="sub">Live face recognition</div>
   </div>
+  <nav class="tabs" role="tablist">
+    <a href="#verify" id="tabbtn-verify" role="tab" aria-selected="true">Verify</a>
+    <a href="#people" id="tabbtn-people" role="tab" aria-selected="false">People</a>
+    <a href="#train" id="tabbtn-train" role="tab" aria-selected="false">Train</a>
+    <a href="#attendance" id="tabbtn-attendance" role="tab" aria-selected="false">Attendance</a>
+  </nav>
   <span id="status" class="pill">Connecting to model API…</span>
 </header>
 
-<main>
+<main id="tab-verify">
   <section class="card" aria-label="Camera">
     <div class="stage">
       <video id="video" autoplay playsinline muted></video>
       <canvas id="overlay"></canvas>
-      <div id="placeholder" class="placeholder">Press <b>&nbsp;Start camera&nbsp;</b> and allow camera access.</div>
+      <div id="toast" class="toast" hidden></div>
+      <div id="placeholder" class="placeholder"><span>Press <b>Start camera</b> and allow camera access.</span></div>
     </div>
     <div class="bar">
       <button id="toggle">Start camera</button>
@@ -95,22 +172,52 @@
       <h2>Settings</h2>
       <label class="field">Model
         <select id="model">
-          <option value="all">Compare all three</option>
-          <option value="resnet18">ResNet18 (best on test)</option>
-          <option value="mobilenet_v3_small">MobileNetV3-small (fastest)</option>
+          <option value="all">Compare all four</option>
+          <option value="sface_match">SFace match (no training)</option>
+          <option value="resnet18">ResNet18 (trained, best on test)</option>
+          <option value="mobilenet_v3_small">MobileNetV3-small (trained, fastest)</option>
+          <option value="custom_cnn">Custom CNN (trained)</option>
+        </select>
+      </label>
+      <label class="field" id="decideField">Box and check-in use
+        <select id="checkinModel">
+          <option value="sface_match">SFace match</option>
+          <option value="resnet18">ResNet18</option>
+          <option value="mobilenet_v3_small">MobileNetV3-small</option>
           <option value="custom_cnn">Custom CNN</option>
         </select>
       </label>
-      <label class="field">Unknown threshold: <b id="thrVal">0.60</b>
+      <label class="field">Unknown threshold, trained models: <b id="thrVal">0.60</b>
         <input id="threshold" type="range" min="0.30" max="0.95" step="0.05" value="0.60">
       </label>
-      <div class="note">If the model is less confident than this, the answer is "unknown".
-        When comparing all three, the box on the video shows ResNet18.</div>
+      <label class="field">Match threshold, SFace (cosine): <b id="mthrVal">0.36</b>
+        <input id="matchThreshold" type="range" min="0.20" max="0.80" step="0.01" value="0.36">
+      </label>
+      <div class="note">Below these the answer is "unknown". Trained models give a probability;
+        SFace gives the cosine similarity to the closest photo of each person.</div>
+    </div>
+
+    <div class="card panel">
+      <h2>Check-in</h2>
+      <label class="check"><input type="checkbox" id="checkinOn" checked> Record check-ins</label>
+      <label class="field">Check-in threshold: <b id="cthrVal">0.50</b>
+        <input id="checkinThreshold" type="range" min="0.30" max="0.99" step="0.01" value="0.50">
+      </label>
+      <div class="note">A check-in is written when the model recognises an employee with at least
+        this score. The same person is then locked for <b id="cooldown">10</b> s.</div>
+      <h3 class="sect">Today</h3>
+      <div id="checkins"><div class="note">No check-ins yet.</div></div>
+      <div class="note"><a href="#attendance">All check-ins →</a></div>
     </div>
 
     <div class="card panel">
       <h2>Predictions</h2>
       <div id="results"><div class="note">Waiting for a face…</div></div>
+    </div>
+
+    <div class="card panel">
+      <h2>People in the model</h2>
+      <div id="modelPeople"><div class="note">Loading…</div></div>
     </div>
 
     <div class="card panel">
@@ -120,9 +227,157 @@
   </aside>
 </main>
 
+<main id="tab-people" class="manage" hidden>
+  <section class="card panel" aria-label="Add a person">
+    <h2>Add an employee</h2>
+    <div class="fields" style="grid-template-columns: 1fr 2fr">
+      <label class="field">Employee ID
+        <input id="newId" type="text" maxlength="32" placeholder="NV001" autocomplete="off"></label>
+      <label class="field">Full name
+        <input id="newName" type="text" maxlength="100" placeholder="Nguyễn Văn A" autocomplete="off"></label>
+    </div>
+    <div class="note" style="margin:-6px 0 12px">The models recognise the <b>employee ID</b>; the name is only
+      stored in the database, so it can be changed any time. An existing ID adds more photos to that employee.</div>
+
+    <div class="cap">
+      <video id="capVideo" autoplay playsinline muted></video>
+      <div id="capPlaceholder" class="placeholder">Take photos with the camera, or choose photo files below.</div>
+    </div>
+    <div class="row">
+      <button id="capToggle" class="secondary">Start camera</button>
+      <button id="capShoot" disabled>Take 30 photos</button>
+      <span class="note" id="capInfo" style="margin:0"></span>
+    </div>
+    <div class="note" style="margin:-4px 0 12px">Turn your head slowly and change distance while it shoots (about 10 s).</div>
+
+    <label class="field">Or choose photo files
+      <input id="newFiles" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" multiple>
+    </label>
+
+    <div id="thumbs" class="thumbs"></div>
+    <div class="row">
+      <button id="savePerson" disabled>Save employee</button>
+      <button id="clearPhotos" class="secondary" disabled>Clear</button>
+      <span class="note" id="photoCount" style="margin:0">0 photos selected</span>
+    </div>
+    <div id="saveMsg" class="msg"></div>
+  </section>
+
+  <section class="card panel" aria-label="People in the dataset">
+    <h2>Employees (photos in raw/&lt;ID&gt;/)</h2>
+    <div id="people"><div class="note">Loading…</div></div>
+  </section>
+</main>
+
+<main id="tab-train" class="manage" hidden>
+  <section class="card panel" aria-label="Training settings">
+    <h2>Training settings (params.yaml)</h2>
+    <div class="row">
+      <span class="note" style="margin:0">Presets:</span>
+      <button class="small secondary" data-preset="quick">Quick test</button>
+      <button class="small secondary" data-preset="balanced">Balanced</button>
+      <button class="small secondary" data-preset="full">Full (original)</button>
+    </div>
+
+    <h3 class="sect">Models to train</h3>
+    <div class="models" id="modelPick">
+      <label><input type="checkbox" value="resnet18" checked> <b>ResNet18</b>
+        <span class="note">pretrained on ImageNet · most accurate · 45 MB</span></label>
+      <label><input type="checkbox" value="mobilenet_v3_small" checked> <b>MobileNetV3-small</b>
+        <span class="note">pretrained · fastest · 6 MB</span></label>
+      <label><input type="checkbox" value="custom_cnn" checked> <b>Custom CNN</b>
+        <span class="note">trained from scratch · baseline</span></label>
+    </div>
+    <div class="note">Models that are not ticked keep their current version. The comparison report
+      (<code>compare</code>) is only rebuilt when all three are trained.</div>
+
+    <h3 class="sect">1 · Hyperparameter search (Optuna)</h3>
+    <label class="check"><input type="checkbox" id="p_tune_enabled"> Search for the best settings (trials)</label>
+    <div class="note" id="tuneOffNote" style="margin:-6px 0 8px">Off: no trials - step 2 trains straight away with
+      the fixed values in <code>params.yaml → train.models</code> (learning rate, weight decay, dropout) and
+      <code>train.batch_size</code>.</div>
+    <div class="note" style="margin:0 0 8px">Tries different learning rate, weight decay, dropout, batch size
+      and (pretrained models) whether to freeze the backbone. Each try is a short training run scored on
+      the validation set. The best combination is passed to step 2.</div>
+    <div class="fields">
+      <label class="field" title="How many combinations Optuna tries for each model. More trials = better settings, longer run.">Trials
+        <input type="number" id="p_tune_trials" min="1" max="200"><span class="hint">combinations tried per model</span></label>
+      <label class="field" title="Upper limit of epochs for one trial.">Max epochs per trial
+        <input type="number" id="p_tune_epochs" min="1" max="300"><span class="hint">limit for one try</span></label>
+      <label class="field" title="Stop a trial when validation F1 has not improved for this many epochs.">Early stop patience
+        <input type="number" id="p_tune_patience" min="1" max="300"><span class="hint">epochs without improvement</span></label>
+      <label class="field" title="A trial that scores below the median of earlier trials is stopped (pruned) - but never before this epoch, and only from the 6th trial on.">Prune after epoch
+        <input type="number" id="p_tune_warmup" min="0" max="300"><span class="hint">earliest stop of a weak try</span></label>
+    </div>
+
+    <h3 class="sect">2 · Final training</h3>
+    <div class="note" style="margin:0 0 8px">Trains each model with the best settings from step 1, once per
+      seed, then measures it on the test set (never used before). The run with the best validation score
+      is registered in MLflow as the new <code>@champion</code> and served.</div>
+    <div class="fields">
+      <label class="field" title="Upper limit of epochs for the final training.">Max epochs
+        <input type="number" id="p_final_epochs" min="1" max="300"><span class="hint">limit per seed</span></label>
+      <label class="field" title="Stop when validation F1 has not improved for this many epochs; the best epoch is kept.">Early stop patience
+        <input type="number" id="p_final_patience" min="1" max="300"><span class="hint">epochs without improvement</span></label>
+      <label class="field" style="grid-column: span 2" title="Each seed trains the model once from a different random start. More seeds give a fairer test score (mean ± std) but take longer.">Seeds (comma separated)
+        <input type="text" id="p_final_seeds" placeholder="42, 43, 44"><span class="hint">one training run per seed; the score is the mean ± std</span></label>
+    </div>
+    <div class="note">Early stopping: after every epoch the model is scored on the validation set
+      (macro-F1). If it has not improved for "patience" epochs the run stops and the best epoch is kept.</div>
+    <div class="note" id="budget"></div>
+
+    <div class="row" style="margin-top:14px">
+      <button id="saveParams" class="secondary">Save settings</button>
+      <span id="paramsMsg" class="note" style="margin:0"></span>
+    </div>
+  </section>
+
+  <section class="card panel" aria-label="Train">
+    <h2>Train</h2>
+    <div class="note" style="margin:0 0 10px">Retrains the three models (custom CNN, MobileNetV3, ResNet18)
+      on the photos in <code>raw/</code> with <code>dvc repro</code>, registers the new versions in MLflow
+      and loads them into the live API. Stages whose data, code and settings did not change are skipped.
+      The live system keeps serving the current models meanwhile.</div>
+    <div class="row" style="margin:0">
+      <button id="trainBtn">Save settings &amp; train</button>
+      <button id="cancelBtn" class="secondary danger" hidden>Cancel</button>
+    </div>
+    <div id="train"></div>
+  </section>
+</main>
+
+<main id="tab-attendance" hidden>
+  <section class="card panel" aria-label="Attendance">
+    <h2>Attendance</h2>
+    <div class="row">
+      <label class="field" style="margin:0">Day <input type="date" id="attDay"></label>
+      <label class="field" style="margin:0">Employee
+        <select id="attEmp"><option value="">Everyone</option></select></label>
+      <button id="attExport" class="secondary">Export CSV</button>
+      <span class="note" id="attCount" style="margin:0"></span>
+    </div>
+    <div id="attTable"><div class="note">Loading…</div></div>
+  </section>
+</main>
+
 <script>
-const LABELS = { resnet18: "ResNet18", mobilenet_v3_small: "MobileNetV3-small", custom_cnn: "Custom CNN" };
-const COLORS = { resnet18: "#2a78d6", mobilenet_v3_small: "#eb6834", custom_cnn: "#1baf7a" };
+// every button: a second click within 0.5 s is ignored (no double submits / double toggles)
+const CLICK_LOCK_MS = 500;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.locked) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  b.dataset.locked = "1";
+  b.classList.add("cooling");
+  setTimeout(() => { delete b.dataset.locked; b.classList.remove("cooling"); }, CLICK_LOCK_MS);
+}, true);   // capture phase: runs before the button's own handler
+
+const LABELS = { sface_match: "SFace match", resnet18: "ResNet18", mobilenet_v3_small: "MobileNetV3-small", custom_cnn: "Custom CNN" };
+const COLORS = { sface_match: "#8a4fd6", resnet18: "#2a78d6", mobilenet_v3_small: "#eb6834", custom_cnn: "#1baf7a" };
+const MATCH = "sface_match";
+const verText = (m, v) => m === MATCH ? `(${v})` : `v${v}`;   // the matcher has no registry version
+let NAMES = {};                                                 // employee id -> name
+const who = (id, name) => id === "unknown" ? "unknown" : (name || NAMES[id]) ? `${id} · ${name || NAMES[id]}` : id;
 const SEND_WIDTH = 640;          // frames are resized to this width before sending
 const MIN_INTERVAL_MS = 150;     // at most ~6-7 frames per second
 
@@ -133,15 +388,46 @@ const grab = document.createElement("canvas");
 const $ = (id) => document.getElementById(id);
 
 let stream = null, running = false, frameTimes = [];
+let session = 0, inflight = null;   // session changes on every start/stop
 
 $("threshold").addEventListener("input", (e) => $("thrVal").textContent = Number(e.target.value).toFixed(2));
+$("matchThreshold").addEventListener("input", (e) => $("mthrVal").textContent = Number(e.target.value).toFixed(2));
+
+// check-in settings, remembered in the browser; the threshold is kept per model
+// because the scores differ (probability vs cosine similarity)
+const CHECKIN_DEFAULT = { sface_match: 0.5, resnet18: 0.8, mobilenet_v3_small: 0.8, custom_cnn: 0.8 };
+const store = (k, v) => localStorage.setItem("fmf-" + k, JSON.stringify(v));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem("fmf-" + k)) ?? d; } catch { return d; } };
+let checkinThresholds = { ...CHECKIN_DEFAULT, ...load("checkin-thresholds", {}) };
+$("checkinModel").value = load("checkin-model", "sface_match");
+$("model").value = load("model", "all");
+$("checkinOn").checked = load("checkin-on", true);
+const decidingModel = () => $("model").value === "all" ? $("checkinModel").value : $("model").value;
+function syncCheckinUi() {
+  $("decideField").hidden = $("model").value !== "all";
+  const m = decidingModel();
+  $("checkinThreshold").value = checkinThresholds[m];
+  $("cthrVal").textContent = Number(checkinThresholds[m]).toFixed(2) + " · " + LABELS[m];
+}
+$("model").addEventListener("change", () => { store("model", $("model").value); syncCheckinUi(); });
+$("checkinModel").addEventListener("change", () => { store("checkin-model", $("checkinModel").value); syncCheckinUi(); });
+$("checkinOn").addEventListener("change", () => store("checkin-on", $("checkinOn").checked));
+$("checkinThreshold").addEventListener("input", (e) => {
+  checkinThresholds[decidingModel()] = Number(e.target.value);
+  store("checkin-thresholds", checkinThresholds);
+  syncCheckinUi();
+});
+syncCheckinUi();
 $("toggle").addEventListener("click", () => running ? stop() : start());
 
 async function checkHealth() {
   try {
     const r = await fetch("/api/health");
     const d = await r.json();
-    const v = Object.entries(d.models || {}).map(([m, ver]) => `${LABELS[m] || m} v${ver}`).join(" · ");
+    const changed = JSON.stringify(d.models || {}) !== JSON.stringify(modelVersions);
+    modelVersions = d.models || {};
+    if (changed) refreshPeople();       // a /reload changes who the models know
+    const v = Object.entries(d.models || {}).map(([m, ver]) => `${LABELS[m] || m} ${verText(m, ver)}`).join(" · ");
     $("status").textContent = r.ok && v ? `API connected · ${v}` : "API up, but no models loaded";
     $("status").className = "pill " + (r.ok && v ? "ok" : "bad");
   } catch {
@@ -151,33 +437,47 @@ async function checkHealth() {
 }
 
 async function start() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
-  } catch (e) {
-    $("placeholder").textContent = "Camera not available: " + e.message;
-    return;
-  }
-  video.srcObject = stream;
-  await video.play();
-  $("placeholder").style.display = "none";
+  const my = ++session;
+  running = true;                       // a second click now means "stop"
   $("toggle").textContent = "Stop camera";
   $("toggle").className = "secondary";
-  running = true;
-  loop();
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+  } catch (e) {
+    if (my === session) { stop(); $("placeholder").textContent = "Camera not available: " + e.message; }
+    return;
+  }
+  if (my !== session) { s.getTracks().forEach((t) => t.stop()); return; }   // stopped while asking
+  stream = s;
+  video.srcObject = stream;
+  try { await video.play(); } catch { /* interrupted by stop() */ }
+  if (my !== session) return;
+  $("placeholder").style.display = "none";
+  loop(my);
 }
 
 function stop() {
+  session++;                            // results of the old session are ignored from now on
   running = false;
+  inflight?.abort();                    // cancel the frame that is waiting for the API
+  inflight = null;
   stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.pause();
   video.srcObject = null;
   ctx.clearRect(0, 0, overlay.width, overlay.height);
+  $("placeholder").innerHTML = '<span>Press <b>Start camera</b> and allow camera access.</span>';
   $("placeholder").style.display = "grid";
   $("toggle").textContent = "Start camera";
   $("toggle").className = "";
+  $("results").innerHTML = '<div class="note">Camera stopped.</div>';
+  $("face").textContent = "–"; $("fps").textContent = "–"; $("rtt").textContent = "–";
+  frameTimes = [];
 }
 
-async function loop() {
-  while (running) {
+async function loop(my) {
+  while (my === session) {
     const t0 = performance.now();
     if (video.videoWidth) {
       const scale = SEND_WIDTH / video.videoWidth;
@@ -185,20 +485,29 @@ async function loop() {
       grab.height = Math.round(video.videoHeight * scale);
       grab.getContext("2d").drawImage(video, 0, 0, grab.width, grab.height);
       const blob = await new Promise((res) => grab.toBlob(res, "image/jpeg", 0.85));
+      if (my !== session) break;
       const form = new FormData();
       form.append("file", blob, "frame.jpg");
-      const q = new URLSearchParams({ model: $("model").value, threshold: $("threshold").value });
+      const q = new URLSearchParams({
+        model: $("model").value, threshold: $("threshold").value, match_threshold: $("matchThreshold").value,
+        checkin: $("checkinOn").checked ? "1" : "0", checkin_model: decidingModel(),
+        checkin_threshold: checkinThresholds[decidingModel()],
+      });
       try {
-        const r = await fetch("/api/predict?" + q, { method: "POST", body: form });
+        inflight = new AbortController();
+        const r = await fetch("/api/predict?" + q, { method: "POST", body: form, signal: inflight.signal });
         const d = await r.json();
+        if (my !== session) break;            // Stop was pressed while waiting
         if (!r.ok) throw new Error(d.detail || r.statusText);
         const results = d.results || (d.result ? [d.result] : []);
         draw(d.face_found ? d.box : null, results, scale);
         render(d.face_found, results);
+        if (d.checkin) showCheckin(d.checkin);
         $("rtt").textContent = Math.round(performance.now() - t0) + " ms";
         tick();
       } catch (e) {
-        $("results").innerHTML = `<div class="note">Error: ${e.message}</div>`;
+        if (my !== session) break;            // aborted by Stop - not an error
+        $("results").innerHTML = `<div class="note">Error: ${esc(e.message)}</div>`;
       }
     }
     const wait = MIN_INTERVAL_MS - (performance.now() - t0);
@@ -229,15 +538,15 @@ function draw(box, results, scale) {
   const ox = (rect.width - vw * k) / 2, oy = (rect.height - vh * k) / 2;
   let [x, y, w, h] = box.map((v) => v / scale);      // back to camera pixels
   x = vw - x - w;                                      // mirror, to match the video
-  // the box shows the best model (ResNet18) when comparing all three
-  const r = results.find((m) => m.model === "resnet18") || results[0];
+  // the box shows the model that decides check-ins
+  const r = results.find((m) => m.model === decidingModel()) || results[0];
   const color = COLORS[r.model] || "#ffffff";
   const bx = ox + x * k, by = oy + y * k, bw = w * k, bh = h * k;
 
   ctx.lineWidth = 3;
   ctx.strokeStyle = color;
   ctx.strokeRect(bx, by, bw, bh);
-  const text = `${r.label}  ${(r.confidence * 100).toFixed(0)}%`;
+  const text = `${who(r.label, r.name)}  ${(r.confidence * 100).toFixed(0)}%`;
   ctx.font = "600 16px system-ui, sans-serif";
   const tw = ctx.measureText(text).width + 16;
   const ty = by > 30 ? by - 28 : by + bh + 2;
@@ -254,15 +563,16 @@ function render(faceFound, results) {
   }
   $("results").innerHTML = results.map((r) => {
     const probs = Object.entries(r.probabilities).map(([c, p]) => `
-      <div class="prob"><span>${c}</span>
-        <div class="track"><div class="fill" style="width:${(p * 100).toFixed(1)}%"></div></div>
+      <div class="prob" title="${esc(who(c, (r.probability_names || {})[c]))}"><span>${esc(c)}</span>
+        <div class="track"><div class="fill" style="width:${(Math.max(0, p) * 100).toFixed(1)}%"></div></div>
         <span>${(p * 100).toFixed(0)}%</span></div>`).join("");
-    const why = r.below_threshold ? ` · would be "${r.raw_label}"` : "";
+    const why = r.below_threshold ? ` · closest: ${who(r.raw_label)}` : "";
+    const score = r.model === MATCH ? "similarity" : "confidence";
     return `<div class="model" style="--c:${COLORS[r.model]}">
-      <div class="top"><span class="name">${LABELS[r.model]} v${r.version}</span>
-        <span class="conf">${(r.confidence * 100).toFixed(1)}% · ${r.latency_ms} ms</span></div>
-      <div class="label ${r.label === "unknown" ? "unknown" : ""}">${r.label}</div>
-      <div class="note" style="margin:0">${why ? "Below threshold" + why : "&nbsp;"}</div>
+      <div class="top"><span class="name">${LABELS[r.model] || r.model} ${esc(verText(r.model, r.version))}</span>
+        <span class="conf">${score} ${(r.confidence * 100).toFixed(1)}% · ${r.latency_ms} ms</span></div>
+      <div class="label ${r.label === "unknown" ? "unknown" : ""}" style="text-transform:none">${esc(who(r.label, r.name))}</div>
+      <div class="note" style="margin:0">${why ? "Below threshold" + esc(why) : "&nbsp;"}</div>
       <div class="probs">${probs}</div></div>`;
   }).join("");
 }
@@ -282,8 +592,491 @@ async function refreshStats() {
   } catch { /* API down - status pill already shows it */ }
 }
 
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function refreshPeople() {
+  let d;
+  try { d = await (await fetch("/api/people")).json(); }
+  catch {
+    $("people").innerHTML = $("modelPeople").innerHTML = '<div class="note">Could not load the list.</div>';
+    return;
+  }
+  if (!d.raw_dir_found) {
+    $("people").innerHTML = '<div class="note">No <code>raw/</code> folder found. Put one folder of photos per person in <code>raw/</code>.</div>';
+    return;
+  }
+  NAMES = d.names || {};
+  renderModelPeople(d);
+  fillEmployeeFilter();
+  const ids = d.people.filter((p) => !p.protected).map((p) => p.emp_id);
+  $("sub").textContent = `Face check-in · ${ids.length} employee${ids.length === 1 ? "" : "s"}`;
+  const gone = d.removed_not_retrained || [];
+  const added = d.people.filter((p) => !p.in_model).map((p) => p.emp_id);
+  const stale = (d.models_out_of_date || []).map((m) => LABELS[m] || m);
+  const banner = !d.model_classes.length ? "" : d.in_sync
+    ? '<div class="banner ok">Every model knows exactly these employees.</div>'
+    : `<div class="banner">
+      Out of date: <b>${stale.map(esc).join(", ")}</b>${added.length ? " · not learned yet: " + added.map(esc).join(", ") : ""}${gone.length ? " · deleted but still in a model: " + gone.map(esc).join(", ") : ""}.
+      Retrain in the <a href="#train">Train</a> tab. (SFace match needs no training - it updates by itself.)</div>`;
+  const nModels = Object.keys(d.classes_by_model || {}).length;
+  const inWhich = (p) => p.in_model ? "in model" : !p.in_models.length ? "not in model yet"
+    : `only in ${p.in_models.map((m) => LABELS[m] || m).join(", ")}`;
+  $("people").innerHTML = banner + (d.people.length ? d.people.map((p) => `
+    <div class="person">
+      <img src="/api/people/${encodeURIComponent(p.emp_id)}/photo" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div><div class="id">${esc(p.protected ? "strangers (not an employee)" : p.emp_id)}</div>
+        <div class="who">${esc(p.protected ? "unknown" : p.name)}</div>
+        <div class="meta ${p.in_model || !nModels ? "" : "warn"}">${p.photos} photos · ${esc(inWhich(p))}</div></div>
+      <div class="acts">
+        <button class="small secondary" data-edit="${esc(p.emp_id)}" ${p.protected ? "disabled" : ""}>Edit</button>
+        <button class="small danger" data-del="${esc(p.emp_id)}" ${p.protected ? 'disabled title="Needed for training"' : ""}>Delete</button>
+      </div>
+    </div>`).join("") : '<div class="note">No employees yet.</div>');
+}
+
+// Verify tab: who the served models can recognise (their output classes)
+let modelVersions = {};
+function renderModelPeople(d) {
+  const inData = new Set(d.people.map((p) => p.emp_id));
+  const v = Object.entries(modelVersions).map(([m, ver]) => `${LABELS[m] || m} ${verText(m, ver)}`).join(" · ");
+  if (!d.model_classes.length) {
+    $("modelPeople").innerHTML = '<div class="note">No model loaded.</div>';
+    return;
+  }
+  const byModel = d.classes_by_model || {};
+  const all = Object.keys(byModel);
+  const knows = (c) => all.filter((m) => byModel[m].includes(c));
+  $("modelPeople").innerHTML = d.model_classes.map((c) => {
+    const k = knows(c);
+    const which = k.length === all.length ? "" : ` · only ${k.map((m) => LABELS[m] || m).join(", ")}`;
+    const what = c === "unknown" ? "strangers class" : inData.has(c) ? "recognised" : "deleted from dataset, retrain to forget";
+    return `
+    <div class="person">
+      ${inData.has(c) ? `<img src="/api/people/${encodeURIComponent(c)}/photo" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : "<span></span>"}
+      <div><div class="id">${esc(c === "unknown" ? "" : c)}</div>
+        <div class="who">${esc(c === "unknown" ? "unknown" : NAMES[c] || c)}</div>
+        <div class="meta ${inData.has(c) && !which ? "" : "warn"}">${esc(what + which)}</div></div>
+      <span></span>
+    </div>`;
+  }).join("") + (v ? `<div class="note">Models: ${esc(v)}</div>` : "");
+}
+
+$("people").addEventListener("click", async (e) => {
+  const del = e.target.closest("button[data-del]"), edit = e.target.closest("button[data-edit]");
+  if (del && !del.disabled) {
+    const id = del.dataset.del;
+    if (!confirm(`Delete ${who(id)} and all of their photos?\nThis cannot be undone. Past check-ins are kept.\n` +
+                 "SFace match forgets them at once; the trained models after the next training.")) return;
+    del.disabled = true;
+    const r = await fetch("/api/people/" + encodeURIComponent(id), { method: "DELETE" });
+    if (!r.ok) alert("Delete failed: " + ((await r.json().catch(() => ({}))).detail || r.statusText));
+    refreshPeople();
+  }
+  if (edit && !edit.disabled) {
+    const id = edit.dataset.edit;
+    const name = prompt(`Name of ${id}:`, NAMES[id] || "");
+    if (name === null) return;
+    const newId = prompt("Employee ID (changing it renames the photo folder; the trained models then need retraining):", id);
+    if (newId === null) return;
+    const r = await fetch("/api/people/" + encodeURIComponent(id), {
+      method: "PATCH", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, new_id: newId.trim().toUpperCase() }) });
+    if (!r.ok) alert("Not saved: " + ((await r.json().catch(() => ({}))).detail || r.statusText));
+    refreshPeople();
+  }
+});
+
+// ---------------------------------------------------------------- check-ins
+const fmtClock = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+let toastTimer = null;
+
+function showCheckin(c) {
+  let text = null, cool = false;
+  if (c.status === "recorded") text = `✓ Checked in: ${who(c.emp_id, c.name)} · ${fmtClock(c.ts)}`;
+  else if (c.status === "cooldown") { text = `${who(c.emp_id, c.name)} · already checked in (locked ${Math.ceil(c.wait_s)} s)`; cool = true; }
+  if (!text) return;
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "toast" + (cool ? " cool" : "");
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.hidden = true, 2500);
+  if (c.status === "recorded") { refreshCheckins(); if (location.hash === "#attendance") refreshAttendance(); }
+}
+
+async function fetchAttendance(day, emp) {
+  const q = new URLSearchParams({ day, tz_offset: new Date().getTimezoneOffset(), limit: 5000 });
+  if (emp) q.set("emp_id", emp);
+  const r = await fetch("/api/attendance?" + q);
+  if (!r.ok) throw new Error("Attendance not available");
+  return r.json();
+}
+
+async function refreshCheckins() {
+  try {
+    const d = await fetchAttendance(today());
+    $("cooldown").textContent = d.cooldown_s;
+    $("checkins").innerHTML = d.rows.length ? d.rows.slice(0, 12).map((r) => `
+      <div class="ci"><span><b>${esc(r.emp_id)}</b> · ${esc(r.name)}</span><span class="t">${fmtClock(r.ts)}</span>
+        <span class="m">${esc(LABELS[r.model] || r.model)} · ${(r.confidence * 100).toFixed(0)}%</span></div>`).join("")
+      + (d.rows.length > 12 ? `<div class="note">… ${d.rows.length - 12} more today</div>` : "")
+      : '<div class="note">No check-ins today.</div>';
+  } catch { /* app or database not ready */ }
+}
+
+function fillEmployeeFilter() {
+  const sel = $("attEmp"), cur = sel.value;
+  sel.innerHTML = '<option value="">Everyone</option>' + Object.entries(NAMES)
+    .map(([id, n]) => `<option value="${esc(id)}">${esc(id)} · ${esc(n)}</option>`).join("");
+  sel.value = cur;
+}
+
+let attRows = [];
+async function refreshAttendance() {
+  if (!$("attDay").value) $("attDay").value = today();
+  try {
+    const d = await fetchAttendance($("attDay").value, $("attEmp").value);
+    attRows = d.rows;
+    const people = new Set(d.rows.map((r) => r.emp_id)).size;
+    $("attCount").textContent = `${d.rows.length} check-ins · ${people} employee${people === 1 ? "" : "s"}`;
+    $("attTable").innerHTML = d.rows.length ? `<table>
+      <tr><th>Time</th><th>Employee ID</th><th>Name</th><th>Model</th><th>Score</th></tr>
+      ${d.rows.map((r) => `<tr><td>${fmtClock(r.ts)}</td><td>${esc(r.emp_id)}</td><td>${esc(r.name)}</td>
+        <td>${esc(LABELS[r.model] || r.model)} ${esc(verText(r.model, r.model_version || ""))}</td>
+        <td>${(r.confidence * 100).toFixed(1)}%</td></tr>`).join("")}</table>`
+      : '<div class="note">No check-ins on this day.</div>';
+  } catch (e) { $("attTable").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+}
+$("attDay").addEventListener("change", refreshAttendance);
+$("attEmp").addEventListener("change", refreshAttendance);
+$("attExport").addEventListener("click", () => {
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [["date", "time", "employee_id", "name", "model", "model_version", "score", "utc"].join(",")]
+    .concat(attRows.slice().reverse().map((r) => {
+      const t = new Date(r.ts);
+      return [t.toLocaleDateString("sv"), t.toLocaleTimeString("sv"), r.emp_id, r.name, r.model,
+              r.model_version, r.confidence, r.ts].map(cell).join(",");
+    }));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });   // BOM: Excel reads UTF-8
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `attendance_${$("attDay").value}${$("attEmp").value ? "_" + $("attEmp").value : ""}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ---------------------------------------------------------------- tabs
+function showTab() {
+  const tab = ["#people", "#train", "#attendance"].includes(location.hash) ? location.hash.slice(1) : "verify";
+  for (const t of ["verify", "people", "train", "attendance"]) {
+    $("tab-" + t).hidden = t !== tab;
+    $("tabbtn-" + t).setAttribute("aria-selected", String(t === tab));
+  }
+  if (tab !== "verify" && running) stop();     // one camera user at a time
+  if (tab !== "people" && capStream) capStop();
+  if (tab === "train") { loadParams(); refreshTrain(); }
+  if (tab === "attendance") refreshAttendance();
+  refreshPeople();
+}
+window.addEventListener("hashchange", showTab);
+
+// ---------------------------------------------------------------- add a person
+const CAP_COUNT = 30, CAP_INTERVAL_MS = 330, CAP_WIDTH = 640;
+const capVideo = $("capVideo");
+let capStream = null, capSession = 0, shooting = false;
+let pending = [];          // [{blob, name, url}] photos waiting to be saved
+
+async function capStart() {
+  const my = ++capSession;
+  $("capToggle").textContent = "Stop camera";
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+  } catch (e) {
+    if (my === capSession) { capStop(); $("capPlaceholder").textContent = "Camera not available: " + e.message; }
+    return;
+  }
+  if (my !== capSession) { s.getTracks().forEach((t) => t.stop()); return; }
+  capStream = s;
+  capVideo.srcObject = s;
+  try { await capVideo.play(); } catch { /* stopped */ }
+  if (my !== capSession) return;
+  $("capPlaceholder").style.display = "none";
+  $("capShoot").disabled = false;
+}
+
+function capStop() {
+  capSession++;
+  shooting = false;
+  capStream?.getTracks().forEach((t) => t.stop());
+  capStream = null;
+  capVideo.pause();
+  capVideo.srcObject = null;
+  $("capPlaceholder").textContent = "Take photos with the camera, or choose photo files below.";
+  $("capPlaceholder").style.display = "grid";
+  $("capToggle").textContent = "Start camera";
+  $("capShoot").disabled = true;
+  $("capShoot").textContent = `Take ${CAP_COUNT} photos`;
+  $("capInfo").textContent = "";
+}
+
+$("capToggle").addEventListener("click", () => capStream || $("capToggle").textContent === "Stop camera" ? capStop() : capStart());
+
+$("capShoot").addEventListener("click", async () => {
+  if (shooting) { shooting = false; return; }        // second click = stop early
+  const my = capSession;
+  shooting = true;
+  $("capShoot").textContent = "Stop";
+  const c = document.createElement("canvas");
+  for (let i = 0; i < CAP_COUNT && shooting && my === capSession; i++) {
+    const k = CAP_WIDTH / capVideo.videoWidth;
+    c.width = CAP_WIDTH; c.height = Math.round(capVideo.videoHeight * k);
+    c.getContext("2d").drawImage(capVideo, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.92));
+    if (blob) addPending(blob, `capture_${i}.jpg`);
+    $("capInfo").textContent = `${i + 1} / ${CAP_COUNT}`;
+    await new Promise((res) => setTimeout(res, CAP_INTERVAL_MS));
+  }
+  shooting = false;
+  if (my === capSession) $("capShoot").textContent = `Take ${CAP_COUNT} photos`;
+});
+
+$("newFiles").addEventListener("change", (e) => {
+  for (const f of e.target.files) addPending(f, f.name);
+  e.target.value = "";
+});
+
+function addPending(blob, name) {
+  pending.push({ blob, name, url: URL.createObjectURL(blob) });
+  renderPending();
+}
+
+function clearPending() {
+  pending.forEach((p) => URL.revokeObjectURL(p.url));
+  pending = [];
+  renderPending();
+}
+
+function renderPending() {
+  $("thumbs").innerHTML = pending.map((p) => `<img src="${p.url}" alt="">`).join("");
+  $("photoCount").textContent = `${pending.length} photo${pending.length === 1 ? "" : "s"} selected`;
+  $("savePerson").disabled = $("clearPhotos").disabled = !pending.length;
+}
+
+$("clearPhotos").addEventListener("click", () => { clearPending(); $("saveMsg").textContent = ""; });
+
+$("newId").addEventListener("input", () => {        // existing employee -> show their name
+  const id = $("newId").value.trim().toUpperCase();
+  if (NAMES[id] && !$("newName").value) $("newName").value = NAMES[id];
+});
+
+$("savePerson").addEventListener("click", async () => {
+  const id = $("newId").value.trim().toUpperCase();
+  const name = $("newName").value.trim();
+  const msg = $("saveMsg");
+  msg.className = "msg";
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(id) || id === "UNKNOWN") {
+    msg.className = "msg bad";
+    msg.textContent = 'Enter an employee ID: letters, digits, "_" or "-" (e.g. NV001).';
+    return;
+  }
+  if (!name && !NAMES[id]) {
+    msg.className = "msg bad";
+    msg.textContent = "Enter the employee's name.";
+    return;
+  }
+  const form = new FormData();
+  pending.forEach((p) => form.append("files", p.blob, p.name));
+  if (name) form.append("name", name);
+  $("savePerson").disabled = true;
+  msg.textContent = `Saving ${pending.length} photos…`;
+  try {
+    const r = await fetch("/api/people/" + encodeURIComponent(id) + "/photos", { method: "POST", body: form });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    msg.className = "msg ok";
+    msg.textContent = `${d.created ? "Added" : "Updated"} ${d.emp_id} · ${d.name}: ${d.photos} photos. ` +
+                      "SFace match recognises them now; the trained models after training (Train tab).";
+    $("newId").value = $("newName").value = "";
+    clearPending();
+    refreshPeople();
+  } catch (e) {
+    msg.className = "msg bad";
+    msg.textContent = "Not saved: " + e.message;
+    $("savePerson").disabled = false;
+  }
+});
+
+// ---------------------------------------------------------------- train
+const fmtTime = (s) => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`
+                     : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
+let trainTimer = null, lastTrainState = null;
+
+async function refreshTrain() {
+  let d, ok = true;
+  try {
+    const r = await fetch("/api/train/status");
+    d = await r.json();
+    ok = r.ok;
+  } catch { ok = false; d = {}; }
+  if (!ok) {
+    $("train").innerHTML = `<div class="msg bad">${esc(d.detail || "Training service not reachable.")}</div>`;
+    $("trainBtn").disabled = true;
+    $("cancelBtn").hidden = true;
+    return;
+  }
+  const st = d.state || "idle", running = st === "running" || !!d.stopping;
+  $("trainBtn").disabled = running || !pickedModels().length;
+  $("trainBtn").textContent = running ? "Training…" : "Save settings & train";
+  $("saveParams").disabled = running;
+  for (const k of PKEYS) $("p_" + k).disabled = running;
+  pickBoxes().forEach((b) => b.disabled = running);
+  $("cancelBtn").hidden = !running;
+  $("cancelBtn").disabled = !!d.stopping;
+
+  if (st === "idle") { $("train").innerHTML = '<div class="note">No training since the service started.</div>'; }
+  else {
+    const pr = d.progress || {}, cur = pr.current || {};
+    const label = d.stopping ? "Stopping…" :
+      { running: "Running", succeeded: "Finished", failed: "Failed", cancelled: "Cancelled" }[st] || st;
+    const versions = d.reloaded?.reloaded ? Object.entries(d.reloaded.reloaded).map(([m, v]) => `${LABELS[m] || m} v${v}`).join(" · ") : "";
+    const [kind, model] = (cur.stage || "").split("@");
+    const what = { tune: "Hyperparameter search", final: "Final training", prepare: "Preparing face crops", compare: "Comparing models" }[kind] || cur.stage;
+    const detail = cur.stage ? `${esc(what)}${model ? " · " + esc(LABELS[model] || model) : ""}` +
+      (cur.kind && cur.run ? ` · ${cur.kind} ${cur.run}/${cur.runs} · epoch ${cur.epoch}/${cur.epochs}` : "") : esc(d.stage || "");
+    const params = d.params ? `Models: ${(d.models || []).map((m) => LABELS[m] || m).join(", ")}.
+      Settings: ${d.params.tune_enabled === false ? "no hyperparameter search" : `${d.params.tune_trials} trials × ${d.params.tune_epochs} epochs (patience ${d.params.tune_patience})`},
+      final ${d.params.final_seeds.length} seed(s) × ${d.params.final_epochs} epochs (patience ${d.params.final_patience})` : "";
+    $("train").innerHTML = `
+      <div class="msg"><span class="tstate ${st}">${label}</span> · ${pr.percent ?? 0}% · ${fmtTime(d.elapsed_s || 0)}
+        ${running && pr.eta_s ? ` · about ${fmtTime(pr.eta_s)} left (less if early stopping kicks in)` : ""}</div>
+      <div class="progress"><div style="width:${pr.percent ?? 0}%"></div></div>
+      ${running ? `<div class="note" style="margin:0">Stage ${pr.stage_index}/${pr.stage_count}: ${detail}</div>` : ""}
+      ${params ? `<div class="note">${params}</div>` : ""}
+      ${d.skipped?.length ? `<div class="note">Skipped (nothing changed): ${d.skipped.map(esc).join(", ")}</div>` : ""}
+      ${st === "succeeded" ? `<div class="msg ok">Live models: ${esc(versions)}</div>` : ""}
+      ${st === "cancelled" && !d.stopping ? `<div class="msg">Stopped. Finished stages are kept; the live models did not change.${d.killed_runs > 0 ? ` ${d.killed_runs} open MLflow run(s) marked KILLED.` : ""}</div>` : ""}
+      ${d.error ? `<div class="msg bad">${esc(d.error)}</div>` : ""}
+      <details ${running || st === "failed" ? "open" : ""}><summary>Log (last lines, full log in logs/train.log)</summary>
+        <pre class="log" id="trainLog">${esc((d.log_tail || []).join("\n"))}</pre></details>`;
+    const log = $("trainLog");
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+  if (lastTrainState === "running" && st !== "running") { checkHealth(); refreshPeople(); }
+  lastTrainState = st;
+  clearTimeout(trainTimer);
+  if (location.hash === "#train" || running) trainTimer = setTimeout(refreshTrain, running ? 3000 : 15000);
+}
+
+// ---------------------------------------------------------------- training settings
+const PKEYS = ["tune_enabled", "tune_trials", "tune_epochs", "tune_patience", "tune_warmup", "final_epochs", "final_patience", "final_seeds"];
+const PRESETS = {
+  quick:    { tune_trials: 2,  tune_epochs: 3,  tune_patience: 2, tune_warmup: 1, final_epochs: 5,  final_patience: 3, final_seeds: [42] },
+  balanced: { tune_trials: 6,  tune_epochs: 10, tune_patience: 4, tune_warmup: 3, final_epochs: 15, final_patience: 5, final_seeds: [42] },
+  full:     { tune_trials: 20, tune_epochs: 25, tune_patience: 6, tune_warmup: 5, final_epochs: 25, final_patience: 8, final_seeds: [42, 43, 44] },
+};
+const SEC_PER_EPOCH = 26;   // measured on this laptop's CPU with ~200 photos (all three models averaged)
+let savedParams = null;
+
+function formParams() {
+  const v = {};
+  for (const k of PKEYS) {
+    if (k === "tune_enabled") { v[k] = $("p_tune_enabled").checked; continue; }
+    const raw = $("p_" + k).value.trim();
+    v[k] = k === "final_seeds" ? raw.split(/[ ,;]+/).filter(Boolean).map(Number) : Number(raw);
+  }
+  return v;
+}
+
+function fillParams(v) {
+  for (const k of PKEYS) {
+    if (!(k in v)) continue;                          // presets leave the search switch alone
+    if (k === "tune_enabled") $("p_tune_enabled").checked = v[k];
+    else $("p_" + k).value = k === "final_seeds" ? v[k].join(", ") : v[k];
+  }
+  updateBudget();
+}
+
+const pickBoxes = () => [...document.querySelectorAll("#modelPick input")];
+const pickedModels = () => pickBoxes().filter((b) => b.checked).map((b) => b.value);
+try {
+  const saved = JSON.parse(localStorage.getItem("fmf-train-models") || "null");
+  if (Array.isArray(saved) && saved.length) pickBoxes().forEach((b) => b.checked = saved.includes(b.value));
+} catch { /* ignore */ }
+pickBoxes().forEach((b) => b.addEventListener("change", () => {
+  localStorage.setItem("fmf-train-models", JSON.stringify(pickedModels()));
+  updateBudget();
+}));
+
+function updateBudget() {
+  const v = formParams();
+  const n = pickedModels().length;
+  $("trainBtn").disabled = !n || lastTrainState === "running";
+  for (const k of ["tune_trials", "tune_epochs", "tune_patience", "tune_warmup"]) $("p_" + k).disabled = !v.tune_enabled;
+  $("tuneOffNote").hidden = v.tune_enabled;
+  const epochs = n * ((v.tune_enabled ? v.tune_trials * v.tune_epochs : 0) + v.final_seeds.length * v.final_epochs);
+  const dirty = savedParams && JSON.stringify(v) !== JSON.stringify(savedParams);
+  $("budget").innerHTML = Number.isFinite(epochs) && epochs > 0
+    ? `At most <b>${epochs}</b> epochs for ${n} model${n === 1 ? "" : "s"} (≈ ${fmtTime(epochs * SEC_PER_EPOCH)} on this CPU); early stopping and pruning usually cut that a lot.`
+    : n ? "" : "Tick at least one model.";
+  $("paramsMsg").textContent = dirty ? "Unsaved changes" : "";
+}
+
+async function loadParams() {
+  try {
+    const r = await fetch("/api/train/params");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    savedParams = d;
+    fillParams(d);
+  } catch (e) { $("paramsMsg").textContent = "Could not load settings: " + e.message; }
+}
+
+async function saveParams() {
+  const r = await fetch("/api/train/params", { method: "PUT", headers: { "content-type": "application/json" },
+                                                body: JSON.stringify(formParams()) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const detail = Array.isArray(d.detail) ? d.detail.map((x) => `${x.loc?.at(-1)}: ${x.msg}`).join("; ") : d.detail;
+    throw new Error(detail || r.statusText);
+  }
+  savedParams = d;
+  fillParams(d);
+  $("paramsMsg").textContent = "Saved to params.yaml";
+}
+
+for (const k of PKEYS) $("p_" + k).addEventListener(k === "tune_enabled" ? "change" : "input", updateBudget);
+document.querySelectorAll("[data-preset]").forEach((b) =>
+  b.addEventListener("click", () => fillParams(PRESETS[b.dataset.preset])));
+$("saveParams").addEventListener("click", async () => {
+  try { await saveParams(); } catch (e) { $("paramsMsg").textContent = "Not saved: " + e.message; }
+});
+
+$("trainBtn").addEventListener("click", async () => {
+  if (!confirm("Save these settings and start training now?\n\n" + $("budget").textContent +
+               "\nThe live system keeps serving the current models meanwhile.")) return;
+  $("trainBtn").disabled = true;
+  try { await saveParams(); }
+  catch (e) { $("paramsMsg").textContent = "Not saved: " + e.message; $("trainBtn").disabled = false; return; }
+  const r = await fetch("/api/train", { method: "POST", headers: { "content-type": "application/json" },
+                                       body: JSON.stringify({ models: pickedModels() }) });
+  if (!r.ok) alert("Could not start: " + ((await r.json().catch(() => ({}))).detail || r.statusText));
+  refreshTrain();
+});
+
+$("cancelBtn").addEventListener("click", async () => {
+  if (!confirm("Cancel the running training? Finished stages are kept, the models are not updated.")) return;
+  await fetch("/api/train/cancel", { method: "POST" });
+  refreshTrain();
+});
+
+showTab();
 checkHealth();
+refreshCheckins();
 setInterval(checkHealth, 10000);
+setInterval(refreshCheckins, 10000);
+setInterval(refreshPeople, 15000);
 setInterval(refreshStats, 3000);
 </script>
 </body>

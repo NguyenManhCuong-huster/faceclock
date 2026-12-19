@@ -83,12 +83,35 @@ def save_plots(study: optuna.Study, out_dir: Path) -> list[Path]:
     return paths
 
 
+def fixed_params(model_name: str, params: dict, out_dir: Path) -> dict:
+    """tune.enabled: false -> no trials: pass the values in train.models.<model> on as they are."""
+    m = params["train"]["models"][model_name]
+    best = {"lr": m["lr"], "weight_decay": m["weight_decay"], "dropout": m["dropout"],
+            "batch_size": params["train"]["batch_size"], "freeze": m.get("freeze", "none")}
+    summary = {"model": model_name, "skipped": True,
+               "source": "params.yaml train.models (tune.enabled is false)",
+               "best_trial": None, "best_params": best,
+               "best_val_f1": None, "best_val_acc": None, "best_val_loss": None, "best_epoch": None,
+               "n_trials": 0, "n_complete": 0, "n_pruned": 0}
+    (out_dir / "best_params.json").write_text(json.dumps(summary, indent=2))
+    for fname in ("optimization_history.png", "param_importances.png"):
+        fig, ax = plt.subplots(figsize=(8, 5))     # placeholder so DVC finds the file
+        ax.text(0.5, 0.5, "No hyperparameter search\n(tune.enabled is false)", ha="center", va="center")
+        ax.axis("off")
+        fig.savefig(out_dir / fname, dpi=120)
+        plt.close(fig)
+    print(f"[{model_name}] hyperparameter search skipped - using params.yaml: {json.dumps(best)}")
+    return summary
+
+
 def tune(model_name: str, params: dict, n_trials: int | None = None) -> dict:
     tp = params["tune"]
-    n_trials = n_trials or tp["n_trials"]
-    seed = params["seed"]
     out_dir = Path("reports/tuning") / model_name
     out_dir.mkdir(parents=True, exist_ok=True)
+    if not tp.get("enabled", True) and not n_trials:
+        return fixed_params(model_name, params, out_dir)
+    n_trials = n_trials or tp["n_trials"]
+    seed = params["seed"]
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     study = optuna.create_study(

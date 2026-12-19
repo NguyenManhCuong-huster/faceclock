@@ -137,7 +137,7 @@ def main():
         "params_total": r["params_total"],
         "generalization_gap_acc": round(r["generalization_gap_acc_mean"], 4),
         "baseline_val_f1": round(base[r["model"]], 4) if r["model"] in base else None,
-        "tuned_val_f1": round(r["tuned_val_f1"], 4),
+        "tuned_val_f1": round(r["tuned_val_f1"], 4) if r["tuned_val_f1"] is not None else None,  # None: search skipped
         "registered": f"{r['registered_model']} v{r['registered_version']} @champion",
     } for r in rows}
     best = max(rows, key=lambda r: (round(r["test_f1_mean"], 3), -r["latency_cpu_ms"]))
@@ -151,10 +151,11 @@ def main():
     for r in rows:
         c = comparison[r["model"]]
         b = f"{c['baseline_val_f1']:.2f}" if c["baseline_val_f1"] is not None else "n/a"
+        t = f"{c['tuned_val_f1']:.2f}" if c["tuned_val_f1"] is not None else "not tuned"
         lines.append(f"| {MODEL_LABELS[r['model']]} | {c['test_acc_mean']:.3f} ± {c['test_acc_std']:.3f} | "
                      f"{c['test_f1_mean']:.3f} ± {c['test_f1_std']:.3f} | {c['latency_cpu_ms']:.1f} ms | "
                      f"{c['model_size_mb']:.1f} MB | {c['params_total'] / 1e6:.2f} M | "
-                     f"{b} → {c['tuned_val_f1']:.2f} |")
+                     f"{b} → {t} |")
     lines.append(f"\nTest set: {rows[0]['n_test']} images, never used for training or tuning. "
                  f"Mean ± std over seeds {[s['seed'] for s in rows[0]['seeds']]}.")
     (OUT / "comparison.md").write_text("\n".join(lines) + "\n")

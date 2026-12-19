@@ -30,6 +30,8 @@ stages:
         - seed
         - tune
         - train.num_workers
+        - train.batch_size
+        - train.models          # the fixed values used when tune.enabled is false
       metrics:
         - reports/tuning/${item}/best_params.json:
             cache: false

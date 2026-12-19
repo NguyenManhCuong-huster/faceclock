@@ -21,6 +21,7 @@ import yaml
 from PIL import Image
 
 from src.data.face import FaceDetector, crop_square
+from src.matching import MATCH_NAME, from_env as matcher_from_env
 from src.models.factory import MODEL_NAMES
 
 
@@ -77,7 +78,7 @@ def to_tensor(face: Image.Image, lm: LoadedModel) -> torch.Tensor:
 
 
 class FacePredictor:
-    """Holds the face detector and the three registered models."""
+    """Holds the face detector, the three registered models and the SFace matcher."""
 
     def __init__(self, settings: dict | None = None, model_names=MODEL_NAMES):
         self.settings = settings or load_settings()
@@ -87,18 +88,40 @@ class FacePredictor:
         self.model_names = list(model_names)
         self.models: dict[str, LoadedModel] = {}
         self.errors: dict[str, str] = {}
+        # matching model: no training, gallery built from raw/
+        self.matcher = matcher_from_env(self.detector)
         self.reload()
 
     def reload(self) -> dict:
-        """(Re)load every model's current @champion version from the registry."""
+        """(Re)load every model's current @champion version from the registry.
+
+        All models are loaded first and swapped in together. If a new version
+        fails to load, the version already being served is kept, so a bad
+        promotion never takes a working model offline.
+        """
+        old = getattr(self, "models", {}) or {}
         models, errors = {}, {}
         for name in self.model_names:
             try:
                 models[name] = load_champion(name, self.settings["alias"])
             except Exception as e:  # keep serving the other models
                 errors[name] = str(e)
+                if name in old:
+                    models[name] = old[name]
+                    errors[name] += f" (still serving v{old[name].version})"
         self.models, self.errors = models, errors
         return {n: m.version for n, m in models.items()}
+
+    @property
+    def model_versions(self) -> dict[str, str]:
+        out = {n: m.version for n, m in self.models.items()}
+        if self.matcher is not None:
+            out[MATCH_NAME] = self.matcher.version
+        return out
+
+    @property
+    def available(self) -> list[str]:
+        return list(self.models) + ([MATCH_NAME] if self.matcher is not None else [])
 
     def find_face(self, img: Image.Image):
         box = self.detector.largest_face(np.asarray(img))
@@ -126,14 +149,23 @@ class FacePredictor:
         }
 
     def predict(self, img: Image.Image, names=None, detect_face: bool = True,
-                threshold: float | None = None) -> dict:
+                threshold: float | None = None, match_threshold: float | None = None) -> dict:
         img = img.convert("RGB")
+        rgb = np.asarray(img)
+        row = self.detector.largest_face_row(rgb)
         if detect_face:
-            face, box = self.find_face(img)
-            if face is None:
+            if row is None:
                 return {"face_found": False, "box": None, "results": []}
+            x, y, w, h = row[:4].tolist()
+            face = crop_square(img, (x, y, w, h), self.settings["face_margin"])
+            box = [round(v, 1) for v in (x, y, w, h)]
         else:
             face, box = img, None
-        names = names or list(self.models)
-        return {"face_found": True, "box": box,
-                "results": [self.classify(face, n, threshold) for n in names]}
+        names = names or self.available
+        results = []
+        for n in names:
+            if n == MATCH_NAME:
+                results.append(self.matcher.match(rgb, row, match_threshold))
+            else:
+                results.append(self.classify(face, n, threshold))
+        return {"face_found": True, "box": box, "results": results}
