@@ -10,9 +10,9 @@ stages:
       isexec: true
     - path: raw
       hash: md5
-      md5: d6082b7da2cf714f40c9602c3e62ca04.dir
-      size: 5024552
-      nfiles: 230
+      md5: 6e95d0cc1ecb44fc61149f3044a6625e.dir
+      size: 6170098
+      nfiles: 260
     - path: src/data/face.py
       hash: md5
       md5: 366f8346cca6936359c3d68c0bdccec5
@@ -45,17 +45,17 @@ stages:
     outs:
     - path: data
       hash: md5
-      md5: 0a2b3627b4142176a187d6247b117758.dir
-      size: 37104393
-      nfiles: 232
+      md5: eb287db0805d9f910d894cd8fb2d1530.dir
+      size: 41925761
+      nfiles: 262
     - path: reports/data_stats.json
       hash: md5
-      md5: a5143ce4601289abfa91b1b50b5df779
-      size: 647
+      md5: cf865ef33d6d0b6457284af25e09bb0b
+      size: 719
     - path: reports/figures/face_crops.png
       hash: md5
-      md5: b3d744a638fcca49a57e029a71a39cf2
-      size: 621544
+      md5: 6e0e53feb38d00189343306156b86230
+      size: 725640
   tune@custom_cnn:
     cmd: python -m src.tune --model custom_cnn
     deps:
@@ -155,9 +155,9 @@ stages:
     deps:
     - path: data
       hash: md5
-      md5: 0a2b3627b4142176a187d6247b117758.dir
-      size: 37104393
-      nfiles: 232
+      md5: eb287db0805d9f910d894cd8fb2d1530.dir
+      size: 41925761
+      nfiles: 262
     - path: src/data/dataset.py
       hash: md5
       md5: 662c705517dd5ea4a59958c0a31bb00e
@@ -405,9 +405,9 @@ stages:
     deps:
     - path: data
       hash: md5
-      md5: 0a2b3627b4142176a187d6247b117758.dir
-      size: 37104393
-      nfiles: 232
+      md5: eb287db0805d9f910d894cd8fb2d1530.dir
+      size: 41925761
+      nfiles: 262
     - path: reports/tuning/mobilenet_v3_small/best_params.json
       hash: md5
       md5: cfd0fc886b68f6205af240727fede20a
@@ -448,20 +448,20 @@ stages:
     outs:
     - path: reports/evaluation/mobilenet_v3_small/confusion_matrix.png
       hash: md5
-      md5: 1f1a7fa76ccb4ee4da9fed39e94c4f03
-      size: 45633
+      md5: c1c3d1f2edfa32d7cf03c4389acd8887
+      size: 47894
     - path: reports/evaluation/mobilenet_v3_small/curves.png
       hash: md5
-      md5: 3f0edb1f4014390f6cc4ea495cd6bd3d
-      size: 77454
+      md5: 0a03c3da1978da8da60169e51b9233d1
+      size: 70132
     - path: reports/evaluation/mobilenet_v3_small/details.json
       hash: md5
-      md5: d024cb56c41aff023950955f9733cfc3
-      size: 5356
+      md5: 24035cd50b4e0b17a38cbe7e4e6e106e
+      size: 4544
     - path: reports/evaluation/mobilenet_v3_small/metrics.json
       hash: md5
-      md5: 18fd17f871b080cf39d0a07228686a27
-      size: 527
+      md5: 78b135772176b2083bd5562c5f5a1adc
+      size: 561
   final@resnet18:
     cmd: python -m src.evaluate --model resnet18
     deps:
