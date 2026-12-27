@@ -1,0 +1,17 @@
+# Files run or read inside Linux containers keep LF line endings on every
+# checkout (a Windows clone with core.autocrlf=true would otherwise turn
+# scripts into CRLF, and bash fails with "$'\r': command not found").
+* text=auto
+*.sh            text eol=lf
+Dockerfile*     text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.py            text eol=lf
+*.conf          text eol=lf
+*.inc           text eol=lf
+*.json          text eol=lf
+*.lock          text eol=lf
+*.dvc           text eol=lf
+*.onnx          binary
+*.png           binary
+*.jpg           binary
