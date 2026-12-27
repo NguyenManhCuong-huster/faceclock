@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir \
       torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu \
  && pip install --no-cache-dir \
       "mlflow==${MLFLOW_VERSION}" dvc optuna scikit-learn opencv-python-headless \
-      matplotlib pyyaml tqdm pillow fastapi "uvicorn[standard]" httpx
+      matplotlib pyyaml tqdm pillow fastapi "uvicorn[standard]" httpx prometheus-client
 
 # the torch cache volume is initialised from this folder, so it is writable for any user
 RUN mkdir -p /cache/torch && chmod 777 /cache/torch

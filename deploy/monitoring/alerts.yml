@@ -1,0 +1,122 @@
+# Alert rules. Firing alerts show on http://127.0.0.1:9090/alerts and in the
+# "Cảnh báo đang bật" panel of the Grafana dashboard.
+groups:
+  - name: faceclock-availability
+    rules:
+      - alert: ApiDown
+        expr: max(up{job="fmf-api"}) < 1
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Model API không trả lời ở cả hai màu blue/green"
+
+      - alert: AppDown
+        expr: max(up{job="fmf-app"}) < 1
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Web app (chấm công) không trả lời"
+
+      - alert: NoModelLoaded
+        expr: max(fmf_models_loaded) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "API đang chạy nhưng không nạp được model nào"
+
+      - alert: ModelLoadErrors
+        expr: max(fmf_model_load_errors) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Có model lỗi khi nạp từ MLflow registry (đang phục vụ bản cũ)"
+
+      - alert: TrainerDown
+        expr: up{job="fmf-trainer"} < 1
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Dịch vụ huấn luyện không trả lời - nút Train sẽ lỗi"
+
+      - alert: ContainerUnhealthy
+        expr: fmf_container_health == 0 and fmf_container_running == 1
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Container {{ $labels.name }} báo unhealthy"
+
+      - alert: ContainerRestarting
+        expr: increase(fmf_container_restarts[15m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Container {{ $labels.name }} vừa bị khởi động lại"
+
+      - alert: ContainerOOMKilled
+        expr: fmf_container_oom_killed == 1
+        labels: {severity: critical}
+        annotations:
+          summary: "Container {{ $labels.name }} bị kill vì hết bộ nhớ (OOM)"
+
+  - name: faceclock-performance
+    rules:
+      - alert: HighPredictLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(fmf_http_request_duration_seconds_bucket{job="fmf-api", handler=~"/predict.*"}[5m]))) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 thời gian /predict > 1 s trong 5 phút"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(fmf_http_requests_total{job=~"fmf-api|fmf-app", code=~"5.."}[5m]))
+            / sum(rate(fmf_http_requests_total{job=~"fmf-api|fmf-app"}[5m])) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hơn 5% request trả lỗi 5xx"
+
+      - alert: HostMemoryHigh
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.9
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "RAM của máy Docker dùng > 90% - nguy cơ OOM khi huấn luyện"
+
+  - name: faceclock-model-quality
+    rules:
+      # A sudden rise of "unknown" or a drop in confidence while people keep
+      # checking in usually means the input changed (light, camera, new staff):
+      # a sign to retrain. Only judged when there is real traffic.
+      - alert: HighUnknownRate
+        expr: |
+          (sum by (model) (rate(fmf_predictions_total{label="unknown"}[15m]))
+            / sum by (model) (rate(fmf_predictions_total[15m])) > 0.5)
+          and sum by (model) (increase(fmf_predictions_total[15m])) > 30
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.model }}: hơn 50% khuôn mặt bị trả 'unknown' (dữ liệu có thể đã đổi)"
+
+      - alert: LowConfidence
+        expr: |
+          (sum by (model) (rate(fmf_prediction_confidence_sum[30m]))
+            / sum by (model) (rate(fmf_prediction_confidence_count[30m])) < 0.5)
+          and sum by (model) (increase(fmf_prediction_confidence_count[30m])) > 30
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.model }}: độ tin cậy trung bình < 0.5 trong 30 phút"
+
+      - alert: TrainingFailed
+        expr: increase(fmf_training_jobs_total{result="failed"}[1h]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Một lần huấn luyện vừa thất bại (xem logs/train.log)"
+
+      - alert: TrainingTooLong
+        expr: fmf_training_running == 1 and fmf_training_elapsed_seconds > 3 * 3600
+        labels: {severity: warning}
+        annotations:
+          summary: "Huấn luyện đã chạy hơn 3 giờ"

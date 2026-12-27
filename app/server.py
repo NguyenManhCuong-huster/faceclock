@@ -19,7 +19,8 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel
 
 from app import db
@@ -42,10 +43,59 @@ app = FastAPI(title="Find My Friend - app", docs_url=None, redoc_url=None)
 client = httpx.AsyncClient(base_url=API_URL, timeout=20, trust_env=False)
 
 
+# ---------------------------------------------------------------- Prometheus metrics
+HTTP_REQUESTS = Counter("fmf_http_requests_total", "HTTP requests", ["handler", "method", "code"])
+HTTP_LATENCY = Histogram("fmf_http_request_duration_seconds", "HTTP request time (API call included)",
+                         ["handler"], buckets=(.01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10))
+CHECKINS = Counter("fmf_checkin_decisions_total",
+                   "check-in decisions: recorded | cooldown | unknown | below_threshold | no_face | ...",
+                   ["status"])
+CHECKINS_RECORDED = Counter("fmf_checkins_recorded_total", "check-ins written to the database", ["emp_id"])
+CHECKIN_CONFIDENCE = Histogram("fmf_checkin_confidence", "confidence of the recorded check-ins",
+                               buckets=(.4, .5, .6, .65, .7, .75, .8, .85, .9, .95, 1))
+API_ERRORS = Counter("fmf_api_unreachable_total", "calls to the model API that failed to connect")
+EMPLOYEES = Gauge("fmf_employees", "employees in the database")
+PHOTOS = Gauge("fmf_training_photos", "training photos in raw/ per folder", ["emp_id"])
+# series at 0 from the start, so rate() also counts the first scans after a deploy
+for _s in ("recorded", "cooldown", "unknown", "below_threshold", "no_face"):
+    CHECKINS.labels(_s)
+HTTP_LATENCY.labels("/api/predict")
+HTTP_REQUESTS.labels("/api/predict", "POST", "200")
+
+
+@app.middleware("http")
+async def http_metrics(request: Request, call_next):
+    t = time.perf_counter()
+    code = 500
+    try:
+        response = await call_next(request)
+        code = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        handler = getattr(route, "path", None) or "other"     # the route template, never the raw URL
+        if handler != "/metrics":
+            HTTP_REQUESTS.labels(handler, request.method, str(code)).inc()
+            HTTP_LATENCY.labels(handler).observe(time.perf_counter() - t)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    try:
+        EMPLOYEES.set(len(db.employees()))
+    except Exception:
+        pass
+    PHOTOS.clear()
+    for f in folders():
+        PHOTOS.labels(f).set(len(photos(RAW_DIR / f)))
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
 async def forward(method: str, path: str, **kwargs) -> JSONResponse:
     try:
         r = await client.request(method, path, **kwargs)
     except httpx.HTTPError as e:
+        API_ERRORS.inc()
         raise HTTPException(502, f"Model API not reachable at {API_URL}: {e}") from None
     return JSONResponse(r.json(), status_code=r.status_code)
 
@@ -99,6 +149,7 @@ async def predict(request: Request, file: UploadFile = File(...)):
         else:
             r = await client.post("/predict", files=files, params={**params, "model": model})
     except httpx.HTTPError as e:
+        API_ERRORS.inc()
         raise HTTPException(502, f"Model API not reachable at {API_URL}: {e}") from None
     out = r.json()
     if r.status_code != 200:
@@ -112,6 +163,11 @@ async def predict(request: Request, file: UploadFile = File(...)):
 
     if do_checkin:
         out["checkin"] = decide_checkin(out.get("face_found"), results, checkin_model, checkin_threshold)
+        ck = out["checkin"]
+        CHECKINS.labels(ck.get("status", "other")).inc()
+        if ck.get("status") == "recorded":
+            CHECKINS_RECORDED.labels(ck["emp_id"]).inc()
+            CHECKIN_CONFIDENCE.observe(ck["confidence"])
     return out
 
 

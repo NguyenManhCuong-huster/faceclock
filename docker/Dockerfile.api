@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir \
       torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu \
  && pip install --no-cache-dir \
       "mlflow==${MLFLOW_VERSION}" fastapi "uvicorn[standard]" python-multipart \
-      opencv-python-headless pillow pyyaml numpy tqdm
+      opencv-python-headless pillow pyyaml numpy tqdm prometheus-client
 
 WORKDIR /app
 COPY src/ src/

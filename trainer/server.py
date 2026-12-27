@@ -11,6 +11,7 @@ button talks to this service.
                     body {"models": [...]} trains only those models (default: all)
     POST /cancel    stop the running job
     GET  /status    state, current stage, log tail, result
+    GET  /metrics   Prometheus metrics (training state, progress, results)
 
 The project folder is mounted at /project, so training uses the same raw/,
 params.yaml, dvc.lock and DVC cache as training on the laptop. MLflow and the
@@ -31,6 +32,8 @@ from pathlib import Path
 import httpx
 import yaml
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
 from pydantic import BaseModel, Field, field_validator
 
 PROJECT = Path(os.environ.get("PROJECT_DIR", "/project"))
@@ -46,6 +49,19 @@ job: dict = {"state": "idle"}           # idle | running | succeeded | failed | 
 proc: subprocess.Popen | None = None
 worker: threading.Thread | None = None  # the thread running the current job
 tail: deque[str] = deque(maxlen=60)
+
+# ---------------------------------------------------------------- Prometheus metrics
+JOBS = Counter("fmf_training_jobs_total", "finished training jobs", ["result"])   # succeeded|failed|cancelled
+JOBS_STARTED = Counter("fmf_training_jobs_started_total", "training jobs started")
+RUNNING = Gauge("fmf_training_running", "1 while a training job runs")
+PROGRESS = Gauge("fmf_training_progress_ratio", "progress of the running job, 0..1")
+ELAPSED = Gauge("fmf_training_elapsed_seconds", "run time of the current or last job")
+ETA = Gauge("fmf_training_eta_seconds", "estimated time left of the running job (0 if unknown)")
+LAST_FINISHED = Gauge("fmf_training_last_finished_timestamp_seconds", "unix time the last job ended")
+LAST_SUCCESS = Gauge("fmf_training_last_success_timestamp_seconds", "unix time the last job succeeded")
+STAGE = Gauge("fmf_training_stage_info", "1 for the stage being run", ["stage"])
+for _r in ("succeeded", "failed", "cancelled"):
+    JOBS.labels(_r)
 
 
 def total_stages() -> list[str]:
@@ -252,6 +268,21 @@ def progress() -> dict:
     return out
 
 
+def run_job_tracked(job: dict, tail: deque):
+    """run_job, then count its final state (succeeded / failed / cancelled) for Prometheus."""
+    try:
+        run_job(job, tail)
+    except Exception as e:
+        job.update(state="failed", error=f"trainer error: {e}", finished=time.time())
+        raise
+    finally:
+        result = job.get("state")
+        JOBS.labels(result if result in ("succeeded", "failed", "cancelled") else "failed").inc()
+        LAST_FINISHED.set(job.get("finished") or time.time())
+        if result == "succeeded":
+            LAST_SUCCESS.set(job["finished"])
+
+
 def close_open_runs(started: float) -> int:
     """Mark the MLflow runs the cancelled job left open as KILLED."""
     try:
@@ -301,8 +332,9 @@ def train(body: TrainRequest | None = None):
         new = {"state": "running", "started": time.time(), "stage": "starting", "done_stages": [],
                "params": params, "models": models, "plan": make_plan(params, models)}
         job, tail = new, deque(maxlen=60)          # fresh objects: the old job keeps its own
-        worker = threading.Thread(target=run_job, args=(job, tail), daemon=True)
+        worker = threading.Thread(target=run_job_tracked, args=(job, tail), daemon=True)
         worker.start()
+        JOBS_STARTED.inc()
     return status()
 
 
@@ -340,6 +372,21 @@ def status():
         out["stopping"] = job.get("state") == "cancelled" and worker is not None and worker.is_alive()
     out["log_tail"] = list(tail)[-25:]
     return out
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    running = job.get("state") == "running"
+    RUNNING.set(1 if busy() else 0)
+    STAGE.clear()
+    if "started" in job:
+        pr = progress()
+        PROGRESS.set(pr["percent"] / 100)
+        ETA.set(pr.get("eta_s", 0) if running else 0)
+        ELAPSED.set((job.get("finished") or time.time()) - job["started"])
+        if running and job.get("stage"):
+            STAGE.labels(job["stage"]).set(1)
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/health")

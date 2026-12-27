@@ -1,0 +1,758 @@
+{
+ "uid": "faceclock-training",
+ "title": "Faceclock · 5. Huấn luyện lại",
+ "description": "Dịch vụ huấn luyện (nút Train)",
+ "tags": [
+  "faceclock"
+ ],
+ "timezone": "browser",
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "version": 1,
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "faceclock"
+   ],
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": true,
+   "title": "Trang",
+   "icon": "external link",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "orange",
+    "name": "Đang huấn luyện",
+    "expr": "max(fmf_training_running) == 1",
+    "step": "60s",
+    "titleFormat": "Đang huấn luyện"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "#1F60C4",
+    "name": "Deploy / đổi màu",
+    "expr": "changes(max by (color) (up{job=\"fmf-api\"})[2m:15s]) > 0",
+    "step": "60s",
+    "titleFormat": "Deploy: {{color}}"
+   }
+  ]
+ },
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Trạng thái",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_running)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Rảnh",
+         "color": "#808080"
+        },
+        "1": {
+         "text": "Đang chạy",
+         "color": "orange"
+        }
+       }
+      }
+     ],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "trainer không trả lời"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "id": 1,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 5,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Tiến độ",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_progress_ratio)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "orange",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 4,
+    "x": 5,
+    "y": 0
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Đã chạy / còn lại",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_elapsed_seconds)",
+     "legendFormat": "đã chạy",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_eta_seconds)",
+     "legendFormat": "còn lại",
+     "refId": "B",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 5,
+    "x": 9,
+    "y": 0
+   }
+  },
+  {
+   "type": "table",
+   "title": "Stage đang chạy",
+   "description": "Stage DVC đang chạy (prepare, tune@<model>, final@<model>, compare).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (stage) (fmf_training_stage_info) == 1",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     },
+     "noValue": "—"
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md",
+    "footer": {
+     "show": false
+    }
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Value": true
+      },
+      "renameByName": {
+       "stage": "Stage"
+      }
+     }
+    }
+   ],
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 5,
+    "x": 14,
+    "y": 0
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Thành công gần nhất",
+   "description": "Tính từ lần khởi động gần nhất của dịch vụ huấn luyện.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_last_success_timestamp_seconds) * 1000 > 0",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "dateTimeFromNow",
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "chưa có"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 5,
+    "x": 19,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Tiến độ theo thời gian",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_training_progress_ratio) and max(fmf_training_running) == 1",
+     "legendFormat": "tiến độ",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "max": 1,
+     "noValue": "không có lần huấn luyện nào trong khoảng này"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 5
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Kết quả (khoảng đang xem)",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (result) (increase(fmf_training_jobs_total[$__range]))",
+     "legendFormat": "{{result}}",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "valueMode": "color",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 5
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "RAM trong lúc huấn luyện",
+   "description": "Vùng tô cam = đang huấn luyện. Đây là đồ thị cần xem khi huấn luyện bị kill (exit 137).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_container_memory_working_set_bytes{name=\"fmf-trainer\"})",
+     "legendFormat": "fmf-trainer",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes",
+     "legendFormat": "cả máy Docker",
+     "refId": "B",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "node_memory_MemTotal_bytes",
+     "legendFormat": "giới hạn",
+     "refId": "C",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "giới hạn"
+      },
+      "properties": [
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 8,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 14
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "CPU của trainer",
+   "description": "Số nhân CPU (1 = một nhân chạy hết công suất).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum(rate(fmf_container_cpu_seconds_total{name=\"fmf-trainer\"}[$__rate_interval]))",
+     "legendFormat": "fmf-trainer",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 9,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 14
+   }
+  }
+ ]
+}

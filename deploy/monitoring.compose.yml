@@ -1,0 +1,109 @@
+# Monitoring for Faceclock: Prometheus + Grafana + two exporters.
+# Its own Compose project (fmf-monitoring), next to blue/green, the proxy and
+# the trainer: starting, stopping or deploying one never touches the other.
+#
+#   bash scripts/monitoring.sh up      start (or update) the stack
+#   bash scripts/monitoring.sh down    stop it (the collected data is kept)
+#
+#   Grafana      http://127.0.0.1:3300   dashboards "Faceclock · 1..6"
+#                                        (viewing needs no login; admin / GRAFANA_ADMIN_PASSWORD to edit)
+#   Prometheus   http://127.0.0.1:9090   targets, queries, /alerts
+#
+# Memory is capped on every service: the laptop already ran out of RAM once
+# while training, and monitoring must not be the reason it happens again.
+name: fmf-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: fmf-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=1GB
+      - --web.enable-lifecycle                      # POST /-/reload after editing the rules
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    networks: [fmf-net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: fmf-grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"            # read-only view without login (bound to 127.0.0.1)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/faceclock-overview.json
+      GF_USERS_DEFAULT_LANGUAGE: en-US
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3300}:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [fmf-net]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  docker-exporter:
+    build: ./monitoring/docker-exporter
+    image: find-my-friend/docker-exporter:latest
+    container_name: fmf-docker-exporter
+    environment:
+      NAME_PREFIX: fmf-                            # only Faceclock containers are read
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [fmf-net]
+    mem_limit: 64m
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: fmf-node-exporter
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.loadavg
+      - --collector.pressure
+      - --collector.vmstat
+    pid: host                  # Docker Desktop: / cannot be mounted rslave, so no filesystem collector
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    networks: [fmf-net]
+    mem_limit: 64m
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  fmf-net:
+    external: true      # shared with the colors, proxy and trainer; created by scripts/deploy.sh

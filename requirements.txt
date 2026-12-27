@@ -13,5 +13,6 @@ fastapi
 uvicorn[standard]
 python-multipart
 httpx
+prometheus-client
 pytest
 ruff

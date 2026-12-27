@@ -1,0 +1,676 @@
+{
+ "uid": "faceclock-resources",
+ "title": "Faceclock · 6. Tài nguyên",
+ "description": "CPU, bộ nhớ, mạng, healthcheck của các container fmf-*",
+ "tags": [
+  "faceclock"
+ ],
+ "timezone": "browser",
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "version": 1,
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "faceclock"
+   ],
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": true,
+   "title": "Trang",
+   "icon": "external link",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "orange",
+    "name": "Đang huấn luyện",
+    "expr": "max(fmf_training_running) == 1",
+    "step": "60s",
+    "titleFormat": "Đang huấn luyện"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "#1F60C4",
+    "name": "Deploy / đổi màu",
+    "expr": "changes(max by (color) (up{job=\"fmf-api\"})[2m:15s]) > 0",
+    "step": "60s",
+    "titleFormat": "Deploy: {{color}}"
+   }
+  ]
+ },
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "type": "timeseries",
+   "title": "RAM theo container",
+   "description": "Bộ nhớ đang dùng, không tính page cache (giống docker stats).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name) (fmf_container_memory_working_set_bytes)",
+     "legendFormat": "{{name}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 1,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 14,
+    "w": 12,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "CPU theo container",
+   "description": "Số nhân CPU đang dùng (1 = một nhân chạy hết công suất).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (name) (rate(fmf_container_cpu_seconds_total[$__rate_interval]))",
+     "legendFormat": "{{name}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 14,
+    "w": 12,
+    "x": 12,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "RAM máy Docker",
+   "description": "Toàn bộ VM của Docker Desktop. Chạm vạch đỏ = kernel kill tiến trình (OOM, exit 137).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes",
+     "legendFormat": "đang dùng",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "node_memory_MemTotal_bytes",
+     "legendFormat": "tổng",
+     "refId": "B",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 25,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "tổng"
+      },
+      "properties": [
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "đang dùng"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 14
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Mạng theo container (nhận + gửi)",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (name) (rate(fmf_container_network_receive_bytes_total[$__rate_interval]) + rate(fmf_container_network_transmit_bytes_total[$__rate_interval]))",
+     "legendFormat": "{{name}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "Bps",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 14
+   }
+  },
+  {
+   "type": "table",
+   "title": "Container",
+   "description": "Mọi container fmf-*. Màu cũ sau deploy được giữ ở trạng thái dừng để rollback.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name, project) (fmf_container_running)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name, project) (fmf_container_health and on (name) (fmf_container_running == 1))",
+     "legendFormat": "__auto",
+     "refId": "B",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name, project) (fmf_container_restarts)",
+     "legendFormat": "__auto",
+     "refId": "C",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name, project) (fmf_container_oom_killed)",
+     "legendFormat": "__auto",
+     "refId": "D",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (name, project) (fmf_container_memory_working_set_bytes)",
+     "legendFormat": "__auto",
+     "refId": "E",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "RAM"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Trạng thái"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "đang chạy",
+            "color": "green"
+           },
+           "0": {
+            "text": "dừng",
+            "color": "#808080"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Healthcheck"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "healthy",
+            "color": "green"
+           },
+           "0.5": {
+            "text": "starting",
+            "color": "#EAB839"
+           },
+           "0": {
+            "text": "unhealthy",
+            "color": "red"
+           },
+           "-1": {
+            "text": "không có",
+            "color": "#808080"
+           }
+          }
+         },
+         {
+          "type": "special",
+          "options": {
+           "match": "null",
+           "result": {
+            "text": "—",
+            "color": "#808080"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "OOM kill"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "CÓ",
+            "color": "red"
+           },
+           "0": {
+            "text": "không",
+            "color": "green"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md",
+    "footer": {
+     "show": false
+    }
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "name": "Container",
+       "project": "Compose project",
+       "Value #A": "Trạng thái",
+       "Value #B": "Healthcheck",
+       "Value #C": "Restart",
+       "Value #D": "OOM kill",
+       "Value #E": "RAM"
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Container"
+       }
+      ]
+     }
+    }
+   ],
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 12,
+    "w": 24,
+    "x": 0,
+    "y": 23
+   }
+  }
+ ]
+}

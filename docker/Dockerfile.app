@@ -2,7 +2,7 @@
 # Small image - no ML libraries needed here.
 FROM python:3.12-slim
 
-RUN pip install --no-cache-dir fastapi "uvicorn[standard]" python-multipart httpx
+RUN pip install --no-cache-dir fastapi "uvicorn[standard]" python-multipart httpx prometheus-client
 
 WORKDIR /app
 COPY app/ app/

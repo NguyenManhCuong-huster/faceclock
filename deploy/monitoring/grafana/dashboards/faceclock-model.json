@@ -1,0 +1,758 @@
+{
+ "uid": "faceclock-model",
+ "title": "Faceclock · 2. Model & dự đoán",
+ "description": "Chất lượng model lúc vận hành: không có nhãn thật, nên theo dõi độ tin cậy và tỉ lệ unknown",
+ "tags": [
+  "faceclock"
+ ],
+ "timezone": "browser",
+ "editable": false,
+ "graphTooltip": 1,
+ "refresh": "15s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "version": 1,
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "faceclock"
+   ],
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": true,
+   "title": "Trang",
+   "icon": "external link",
+   "targetBlank": false
+  }
+ ],
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "orange",
+    "name": "Đang huấn luyện",
+    "expr": "max(fmf_training_running) == 1",
+    "step": "60s",
+    "titleFormat": "Đang huấn luyện"
+   },
+   {
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "enable": true,
+    "iconColor": "#1F60C4",
+    "name": "Deploy / đổi màu",
+    "expr": "changes(max by (color) (up{job=\"fmf-api\"})[2m:15s]) > 0",
+    "step": "60s",
+    "titleFormat": "Deploy: {{color}}"
+   }
+  ]
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "model",
+    "label": "Model",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "fmf-prometheus"
+    },
+    "query": {
+     "query": "label_values(fmf_prediction_confidence_count, model)",
+     "refId": "v"
+    },
+    "definition": "label_values(fmf_prediction_confidence_count, model)",
+    "includeAll": true,
+    "multi": true,
+    "allValue": ".*",
+    "refresh": 2,
+    "sort": 1,
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "table",
+   "title": "Model đang phục vụ (@champion trong MLflow)",
+   "description": "Phiên bản trong registry và điểm trên tập test lúc đăng ký. sface_match không huấn luyện (phiên bản = số ảnh trong thư viện khuôn mặt).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (model, version) (fmf_model_info)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (model) (fmf_model_test_f1)",
+     "legendFormat": "__auto",
+     "refId": "B",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (model) (fmf_model_test_accuracy)",
+     "legendFormat": "__auto",
+     "refId": "C",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "F1 test|Accuracy test"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "special",
+          "options": {
+           "match": "null+nan",
+           "result": {
+            "text": "—",
+            "color": "transparent"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background",
+         "mode": "basic"
+        }
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "red",
+           "value": null
+          },
+          {
+           "color": "#EAB839",
+           "value": 0.8
+          },
+          {
+           "color": "green",
+           "value": 0.9
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md",
+    "footer": {
+     "show": false
+    }
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Value #A": true
+      },
+      "renameByName": {
+       "model": "Model",
+       "version": "Phiên bản",
+       "Value #B": "F1 test",
+       "Value #C": "Accuracy test"
+      },
+      "indexByName": {
+       "model": 0,
+       "version": 1,
+       "Value #B": 2,
+       "Value #C": 3
+      }
+     }
+    }
+   ],
+   "id": 1,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Dự đoán mỗi phút theo model",
+   "description": "Cột xếp chồng: mỗi màu là một model (mỗi ảnh được cả 4 model dự đoán).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (model) (increase(fmf_predictions_total{model=~\"$model\"}[$__interval]))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series",
+     "interval": "1m"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "never",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "noValue": "chưa có dự đoán"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Độ tin cậy trung bình (cửa sổ 15 phút)",
+   "description": "Xác suất lớp cao nhất (sface_match: độ tương đồng cosine). Giảm dần theo thời gian = dữ liệu thực tế lệch khỏi dữ liệu huấn luyện (data drift).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (model) (rate(fmf_prediction_confidence_sum{model=~\"$model\"}[15m])) / sum by (model) (rate(fmf_prediction_confidence_count{model=~\"$model\"}[15m]))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "max": 1,
+     "noValue": "chưa có dự đoán"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 8
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Tỉ lệ trả 'unknown' (cửa sổ 15 phút)",
+   "description": "Tăng đột ngột trong khi nhân viên vẫn chấm công = cần huấn luyện lại.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (model) (rate(fmf_predictions_total{label=\"unknown\", model=~\"$model\"}[15m])) / sum by (model) (rate(fmf_predictions_total{model=~\"$model\"}[15m]))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "max": 1,
+     "noValue": "chưa có dự đoán"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 8
+   }
+  },
+  {
+   "type": "heatmap",
+   "title": "Phân bố độ tin cậy (theo thời gian)",
+   "description": "Mỗi cột là một phút, màu đậm = nhiều dự đoán ở mức tin cậy đó. Chọn một model ở ô Model phía trên.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (le) (increase(fmf_prediction_confidence_bucket{model=~\"$model\"}[$__interval]))",
+     "legendFormat": "{{le}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "heatmap",
+     "interval": "1m"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "calculate": false,
+    "yAxis": {
+     "unit": "percentunit",
+     "axisPlacement": "left"
+    },
+    "cellGap": 2,
+    "color": {
+     "mode": "scheme",
+     "scheme": "Oranges",
+     "steps": 64,
+     "exponent": 0.5,
+     "fill": "dark-orange",
+     "reverse": false
+    },
+    "filterValues": {
+     "le": 1e-09
+    },
+    "rowsFrame": {
+     "layout": "auto"
+    },
+    "tooltip": {
+     "mode": "single",
+     "yHistogram": true,
+     "showColorScale": false
+    },
+    "legend": {
+     "show": true
+    },
+    "cellValues": {
+     "unit": "short"
+    },
+    "yAxisReverse": false,
+    "exemplars": {
+     "color": "orange"
+    }
+   },
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 17
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Thời gian suy luận p95 theo model",
+   "description": "Chỉ phần chạy model, không gồm phát hiện khuôn mặt.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le, model) (rate(fmf_model_inference_seconds_bucket{model=~\"$model\"}[5m])))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "none"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "noValue": "chưa có dự đoán"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 17
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Tỉ lệ khung hình không thấy mặt (cửa sổ 15 phút)",
+   "description": "Ảnh gửi lên mà YuNet không tìm thấy mặt: camera, ánh sáng, góc mặt.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "(sum(rate(fmf_frames_total{face=\"no\"}[15m])) or vector(0)) / sum(rate(fmf_frames_total[15m]))",
+     "legendFormat": "không thấy mặt",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "min": 0,
+     "max": 1,
+     "noValue": "chưa có lượt quét"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 26
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Bị đổi thành 'unknown' vì dưới ngưỡng",
+   "description": "Model đoán ra một nhân viên nhưng độ tin cậy thấp hơn ngưỡng unknown.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (model) (increase(fmf_predictions_below_threshold_total{model=~\"$model\"}[$__interval]))",
+     "legendFormat": "{{model}}",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series",
+     "interval": "1m"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "never",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "normal",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "noValue": "chưa có"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 8,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 26
+   }
+  }
+ ]
+}
