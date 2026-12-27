@@ -1,8 +1,9 @@
 """
 Find My Friend - training service.
 
-Runs the DVC pipeline (dvc repro) on request, one job at a time, then asks the
-live model API to load the new @champion versions. The web app's "Train"
+Runs the DVC pipeline (dvc repro) on request, one job at a time, pushes the
+data version it trained on to the DVC remote (dvc push), then asks the live
+model API to load the new @champion versions. The web app's "Train"
 button talks to this service.
 
     GET  /params    training settings from params.yaml (epochs, early stopping, ...)
@@ -62,6 +63,11 @@ LAST_SUCCESS = Gauge("fmf_training_last_success_timestamp_seconds", "unix time t
 STAGE = Gauge("fmf_training_stage_info", "1 for the stage being run", ["stage"])
 for _r in ("succeeded", "failed", "cancelled"):
     JOBS.labels(_r)
+DATA_PUSHES = Counter("fmf_data_pushes_total", "dvc push after training", ["result"])   # ok|failed
+DATA_FILES = Gauge("fmf_data_raw_files", "photos in the raw/ version recorded in raw.dvc")
+DATA_INFO = Gauge("fmf_data_version_info", "1 for the raw/ version (md5) recorded in raw.dvc", ["md5"])
+for _r in ("ok", "failed"):
+    DATA_PUSHES.labels(_r)
 
 
 def total_stages() -> list[str]:
@@ -78,6 +84,43 @@ def reload_api() -> dict:
     r = httpx.post(f"{API_URL}/reload", timeout=300, trust_env=False)
     r.raise_for_status()
     return r.json()
+
+
+def data_version() -> dict:
+    """The raw/ version DVC recorded in raw.dvc (dvc repro updates it when photos change)."""
+    try:
+        out = yaml.safe_load((PROJECT / "raw.dvc").read_text())["outs"][0]
+        return {"md5": out["md5"].removesuffix(".dir"), "nfiles": out.get("nfiles"), "size": out.get("size")}
+    except Exception:
+        return {}
+
+
+def refresh_data_gauges() -> None:
+    v = data_version()
+    DATA_INFO.clear()
+    if v:
+        DATA_INFO.labels(v["md5"]).set(1)
+        DATA_FILES.set(v.get("nfiles") or 0)
+
+
+def push_data(job: dict) -> None:
+    """dvc push: copy this data version (raw/, face crops) to the DVC remote so it
+    can be restored later with git checkout + dvc pull. A failed push does not
+    fail the job - the models are already trained and registered."""
+    job["data_version"] = data_version()
+    try:
+        out = subprocess.run(["dvc", "push"], cwd=PROJECT, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=600)
+        last = (out.stdout.strip().splitlines() or [""])[-1]
+        if out.returncode == 0:
+            job["data_push"] = last or "ok"
+            DATA_PUSHES.labels("ok").inc()
+        else:
+            job["data_push"] = f"failed: {(out.stderr or out.stdout).strip()[-300:]}"
+            DATA_PUSHES.labels("failed").inc()
+    except Exception as e:
+        job["data_push"] = f"failed: {e}"
+        DATA_PUSHES.labels("failed").inc()
 
 
 MODELS = ("custom_cnn", "mobilenet_v3_small", "resnet18")
@@ -130,6 +173,8 @@ def run_job(job: dict, tail: deque):
     if job["state"] == "cancelled":
         job["killed_runs"] = close_open_runs(job["started"])
         return
+    if code == 0 or any(s.startswith("final@") for s in job["done_stages"]):
+        push_data(job)                          # back up the data version these models used
     if code != 0:
         job.update(state="failed", error=f"dvc repro exited with code {code}")
         # a final@<model> that finished has already registered a new @champion:
@@ -386,6 +431,7 @@ def metrics():
         ELAPSED.set((job.get("finished") or time.time()) - job["started"])
         if running and job.get("stage"):
             STAGE.labels(job["stage"]).set(1)
+    refresh_data_gauges()
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 

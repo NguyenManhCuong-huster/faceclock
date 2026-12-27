@@ -91,7 +91,7 @@ services:
       MLFLOW_TRACKING_URI: http://fmf-proxy:5000
     volumes:
       - .:/project
-      - ${HOME}/dvc-storage:${HOME}/dvc-storage   # DVC remote, same path as on the host
+      - ../dvc-storage:/dvc-storage   # DVC remote (.dvc/config: ../../dvc-storage)
     shm_size: "2gb"
     networks: [default, fmf-net]
     deploy:

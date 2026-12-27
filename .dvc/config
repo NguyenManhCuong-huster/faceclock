@@ -1,4 +1,6 @@
 [core]
-    remote = local
-['remote "local"']
-    url = /home/dhamith99/dvc-storage/find-my-friend
+    remote = storage
+['remote "storage"']
+    # Relative to this .dvc/ folder: the folder next to the project
+    # (D:/.../Project/dvc-storage on the laptop, /dvc-storage in the trainer container).
+    url = ../../dvc-storage

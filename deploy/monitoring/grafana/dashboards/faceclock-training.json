@@ -430,6 +430,267 @@
    }
   },
   {
+   "type": "table",
+   "title": "Phiên bản dữ liệu (raw.dvc)",
+   "description": "Mã md5 của thư mục raw/ mà DVC ghi trong raw.dvc. Đổi ảnh = phiên bản mới. Lịch sử: git log -p raw.dvc; khôi phục: git checkout <commit> raw.dvc && dvc pull.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max by (md5) (fmf_data_version_info) == 1",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "auto",
+      "cellOptions": {
+       "type": "auto"
+      }
+     },
+     "noValue": "—"
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md",
+    "footer": {
+     "show": false
+    }
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Value": true
+      },
+      "renameByName": {
+       "md5": "md5 (raw/)"
+      }
+     }
+    }
+   ],
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 8,
+    "x": 0,
+    "y": 5
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Số ảnh huấn luyện",
+   "description": "nfiles trong raw.dvc (gồm cả unknown/).",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_data_raw_files)",
+     "legendFormat": "__auto",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "mappings": [],
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     },
+     "noValue": "—"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto",
+    "justifyMode": "center",
+    "orientation": "auto",
+    "wideLayout": true,
+    "showPercentChange": false
+   },
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 4,
+    "x": 8,
+    "y": 5
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Số ảnh theo thời gian",
+   "description": "Tăng khi thêm nhân viên / ảnh từ web app rồi huấn luyện lại.",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "max(fmf_data_raw_files)",
+     "legendFormat": "ảnh",
+     "refId": "A",
+     "range": true,
+     "instant": false,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "auto",
+      "pointSize": 6,
+      "spanNulls": 900000,
+      "lineInterpolation": "linear",
+      "barAlignment": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      },
+      "axisSoftMin": 0,
+      "axisBorderShow": false,
+      "gradientMode": "opacity"
+     },
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": []
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 8,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 6,
+    "x": 12,
+    "y": 5
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "dvc push (khoảng đang xem)",
+   "description": "",
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "fmf-prometheus"
+     },
+     "expr": "sum by (result) (increase(fmf_data_pushes_total[$__range]))",
+     "legendFormat": "{{result}}",
+     "refId": "A",
+     "range": false,
+     "instant": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#5794F2",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "valueMode": "color",
+    "namePlacement": "left",
+    "sizing": "auto",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "id": 9,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "fmf-prometheus"
+   },
+   "gridPos": {
+    "h": 5,
+    "w": 6,
+    "x": 18,
+    "y": 5
+   }
+  },
+  {
    "type": "timeseries",
    "title": "Tiến độ theo thời gian",
    "description": "",
@@ -488,7 +749,7 @@
      "sort": "desc"
     }
    },
-   "id": 6,
+   "id": 10,
    "datasource": {
     "type": "prometheus",
     "uid": "fmf-prometheus"
@@ -497,7 +758,7 @@
     "h": 9,
     "w": 12,
     "x": 0,
-    "y": 5
+    "y": 10
    }
   },
   {
@@ -552,7 +813,7 @@
      "values": false
     }
    },
-   "id": 7,
+   "id": 11,
    "datasource": {
     "type": "prometheus",
     "uid": "fmf-prometheus"
@@ -561,7 +822,7 @@
     "h": 9,
     "w": 12,
     "x": 12,
-    "y": 5
+    "y": 10
    }
   },
   {
@@ -674,7 +935,7 @@
      "sort": "desc"
     }
    },
-   "id": 8,
+   "id": 12,
    "datasource": {
     "type": "prometheus",
     "uid": "fmf-prometheus"
@@ -683,7 +944,7 @@
     "h": 9,
     "w": 12,
     "x": 0,
-    "y": 14
+    "y": 19
    }
   },
   {
@@ -742,7 +1003,7 @@
      "sort": "desc"
     }
    },
-   "id": 9,
+   "id": 13,
    "datasource": {
     "type": "prometheus",
     "uid": "fmf-prometheus"
@@ -751,7 +1012,7 @@
     "h": 9,
     "w": 12,
     "x": 12,
-    "y": 14
+    "y": 19
    }
   }
  ]

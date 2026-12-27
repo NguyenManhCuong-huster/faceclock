@@ -369,6 +369,17 @@ pg.add(table("Stage đang chạy", [q("max by (stage) (fmf_training_stage_info) 
 pg.add(stat("Thành công gần nhất", [q("max(fmf_training_last_success_timestamp_seconds) * 1000 > 0", instant=True)],
             unit="dateTimeFromNow", steps=[{"color": BLUE, "value": None}], no_value="chưa có",
             desc="Tính từ lần khởi động gần nhất của dịch vụ huấn luyện."), 5, 5)
+pg.add(table("Phiên bản dữ liệu (raw.dvc)", [q("max by (md5) (fmf_data_version_info) == 1", instant=True, fmt="table")],
+             no_value="—", desc="Mã md5 của thư mục raw/ mà DVC ghi trong raw.dvc. Đổi ảnh = phiên bản mới. "
+                                "Lịch sử: git log -p raw.dvc; khôi phục: git checkout <commit> raw.dvc && dvc pull.",
+             transformations=[{"id": "organize", "options": {"excludeByName": {"Time": True, "Value": True},
+                                                             "renameByName": {"md5": "md5 (raw/)"}}}]), 8, 5)
+pg.add(stat("Số ảnh huấn luyện", [q("max(fmf_data_raw_files)", instant=True)], steps=[{"color": BLUE, "value": None}],
+            no_value="—", desc="nfiles trong raw.dvc (gồm cả unknown/)."), 4, 5)
+pg.add(ts("Số ảnh theo thời gian", [q("max(fmf_data_raw_files)", "ảnh")], unit="none", fill=10,
+          desc="Tăng khi thêm nhân viên / ảnh từ web app rồi huấn luyện lại."), 6, 5)
+pg.add(bargauge("dvc push (khoảng đang xem)",
+                [q("sum by (result) (increase(fmf_data_pushes_total[$__range]))", "{{result}}", instant=True)]), 6, 5)
 pg.add(ts("Tiến độ theo thời gian", [q("max(fmf_training_progress_ratio) and max(fmf_training_running) == 1", "tiến độ")],
           unit="percentunit", min_=0, max_=1, no_value="không có lần huấn luyện nào trong khoảng này"), 12, 9)
 pg.add(bargauge("Kết quả (khoảng đang xem)",

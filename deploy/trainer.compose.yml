@@ -14,6 +14,7 @@ services:
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     volumes:
       - ..:/project                       # code, raw/, params.yaml, dvc.lock, DVC cache, logs/
+      - ../../dvc-storage:/dvc-storage    # DVC remote (.dvc/config: ../../dvc-storage), dvc push after training
       - torch-cache:/cache/torch          # ImageNet weights, downloaded once
     shm_size: "2gb"                       # DataLoader workers share batches through /dev/shm (default 64 MB is too small)
     networks: [fmf-net]

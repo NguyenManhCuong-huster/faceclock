@@ -127,6 +127,28 @@ Presets: *Quick test*, *Balanced*, *Full*. The page estimates the run time from 
   validation, 15% test), and `unknown` is split **by person**, so the test set contains a stranger the
   models have never seen.
 
+### Data versions (DVC)
+
+Git keeps only `raw.dvc` (an md5 of the whole `raw/` folder) and `dvc.lock` (the md5 of every stage's
+inputs and outputs); the photos themselves live in the DVC cache and in the DVC remote.
+
+- **Remote:** `../dvc-storage`, the folder next to the project (`.dvc/config`; the path is relative to
+  `.dvc/`). The trainer container mounts it at `/dvc-storage`. Use another remote with
+  `dvc remote add -d storage <url>` (S3, Google Drive, SSH, ...).
+- **After every training** the trainer runs `dvc push`, so the photos and face crops the new models were
+  trained on are stored in the remote. The result is in `GET /status` (`data_version`, `data_push`) and on
+  Grafana page 5.
+- **Each MLflow run** logs `data_md5` (the md5 of the face crops `data/` from `dvc.lock`), which links a
+  model version to its data version.
+- `raw.dvc`, `dvc.lock` and `reports/` change after a training; commit them to record that version in Git.
+
+```bash
+git log --oneline -- raw.dvc                 # data versions in Git history
+dvc diff HEAD~1                              # which photos were added / removed since that commit
+dvc data status                              # raw/ changed but not yet recorded?
+git checkout <commit> raw.dvc dvc.lock && dvc checkout    # go back to an old version (dvc pull if missing)
+```
+
 ---
 
 ## Results
@@ -305,6 +327,7 @@ faceclock/
 ├── assets/                   YuNet face detector, SFace recogniser (downloaded)
 ├── params.yaml               every setting
 ├── dvc.yaml / dvc.lock       pipeline stages and their exact versions
+├── raw.dvc                   md5 of raw/ (the data version); remote: ../dvc-storage
 ├── src/
 │   ├── data/                 face.py (detect + crop), make_dataset.py, dataset.py
 │   ├── models/               custom_cnn.py, factory.py
